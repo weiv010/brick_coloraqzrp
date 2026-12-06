@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="54.5mm" viewBox="0 0 200 54.500">
+<!-- 컬러 아크릴 3T 블랭크 (디자인은 이 외곽 안에서) | 빨강 = 커팅(0.01) / 파랑 = 각인 / 회색 글자 = 참고용, 가공 전 삭제 -->
+<path d="M4.000,50.500L47.400,50.500L47.400,10.000L4.000,10.000Z" fill="none" stroke="#ff0000" stroke-width="0.01"/>
+<text x="4.00" y="8.80" font-size="3" fill="#999" font-family="sans-serif">K1 </text>
+<path d="M51.400,50.500L94.800,50.500L94.800,10.000L51.400,10.000Z" fill="none" stroke="#ff0000" stroke-width="0.01"/>
+<text x="51.40" y="8.80" font-size="3" fill="#999" font-family="sans-serif">K2 </text>
+<path d="M98.800,50.500L142.200,50.500L142.200,10.000L98.800,10.000Z" fill="none" stroke="#ff0000" stroke-width="0.01"/>
+<text x="98.80" y="8.80" font-size="3" fill="#999" font-family="sans-serif">K3 </text>
+</svg>

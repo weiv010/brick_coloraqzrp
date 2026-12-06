@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>키링 슬라이드 프레임 도면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 공방 작업지시서 — 정확하고 차분하게
+   IDEA: 레이저 커팅 가게에 넘기는 제도 용지 (표제란, 3면도, 커팅 시트)
+   PICTURE: 반투명 프레임 안에 컬러 아크릴 3장이 꽂힌 등각 투상도 + 분해도
+   COLOUR and TYPE: 흰 제도 용지, 먹선, 커팅 빨강 / 각인 파랑, 컬러 아크릴 3색; Noto Sans KR
+   LAYOUT: 표제 → 예상 모습 → 3면도(제3각법) → 단면 → 부품표 → 커팅 파일 → 조립 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#16181a);--paper:light-dark(#ffffff,#1d2023);--ink:light-dark(#1b1d1f,#e6e8ea);--mute:light-dark(#62686e,#9aa1a7);--rule:light-dark(#d9dcdf,#33383d);--cut:#e0261b;--eng:light-dark(#1f4fd6,#6e95ff);--glass:light-dark(#e9f1f4,#26343b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;margin:0 0 12px;font-weight:900;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:700}
+.lede{color:var(--mute);max-width:66ch;margin:0}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.specs li{border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:6px 12px;font-size:14px}
+.specs b{font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:28px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px;position:relative}
+.card svg{display:block;width:100%;height:auto}
+.cap{font-size:14px;color:var(--mute);margin:6px 2px 0}
+.sheet{display:grid;grid-template-columns:minmax(0,490fr) minmax(0,250fr);grid-template-rows:auto auto;gap:0;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;margin-top:20px}
+.sheet>div{padding:8px;border-color:var(--rule)}
+.sheet .tb{border-left:1px solid var(--rule);font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:14px}
+.tb b{font-size:15px}
+.sheet .fr{border-top:1px solid var(--rule)}
+.sheet .sd{border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.dwg{display:block;width:100%;height:auto;color:var(--ink)}
+.dwg .o{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.dwg .thin{stroke-width:.9}
+.dwg .cutf{fill:var(--glass)}
+.dwg .comb{fill:light-dark(#cfd8dc,#3b4a52);stroke-width:1.4}
+.dwg .glass{fill:var(--glass);stroke:none}
+.dwg .hid{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:5 3}
+.dwg .eng{fill:none;stroke:var(--eng);stroke-width:1.1}
+.dwg .ctr{fill:none;stroke:var(--mute);stroke-width:.7}
+.dwg .ext,.dwg .dim,.dwg .lead{fill:none;stroke:var(--mute);stroke-width:.8}
+.dwg .dim{color:var(--mute)}
+.dwg text{fill:var(--ink);font-family:"Noto Sans KR",sans-serif}
+.dwg .dt{font-size:13px;font-weight:500}
+.dwg .lbl{font-size:13px;fill:var(--mute)}
+.dwg .vt{font-size:15px;font-weight:700}
+.secs{display:grid;grid-template-columns:minmax(0,250fr) minmax(0,500fr);gap:16px;margin-top:20px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--rule);margin-top:16px;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.pid{font-weight:900;width:3em}
+.cuts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.cutsvg{display:block;width:100%;height:auto;background:#fff;border-radius:6px}
+.cutsvg text{font-size:3px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+button:focus-visible{outline:3px solid var(--eng);outline-offset:2px}
+ol{padding-left:1.3em;max-width:70ch}ol li{margin:6px 0}
+.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.notes ul{padding-left:1.2em;margin:8px 0}.notes li{margin:6px 0}
+code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
+@media(max-width:820px){.hero,.cuts,.notes{grid-template-columns:minmax(0,1fr)}.secs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
+.sheet{grid-template-columns:minmax(0,1fr)}.sheet .tb,.sheet .sd{border-left:0;border-top:1px solid var(--rule)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>한글 키링 슬라이드 프레임 · 아크릴 커팅 도면</h1>
+  <p class="lede">앞면 50 × 50mm 백색 반투명 3T 아크릴 상자 안에 3T 컬러 아크릴 3장을 위에서 밀어 넣는 구조입니다. 장 사이는 2mm씩 띄우고, 그 2mm 틈 위 윗판에 실 구멍을 냈습니다.</p>
+  <ul class="specs">
+    <li>외형 <b>50 × 50 × 19mm</b></li>
+    <li>프레임 <b>백색 반투명 3T</b></li>
+    <li>깊이 <b>3 + 3/2/3/2/3 + 3</b></li>
+    <li>실 구멍 <b>Ø2 × 4</b></li>
+    <li>컬러 아크릴 <b>43.4 × 40.5 이내 × 3장</b></li>
+  </ul>
+  <div class="hero">
+    <figure class="card" style="margin:0">{{ASSEMBLED}}<figcaption class="cap">조립 예상 모습 — 앞·윗·오른쪽에서 본 등각 투상</figcaption></figure>
+    <figure class="card" style="margin:0">{{EXPLODED}}<figcaption class="cap">분해도 — 컬러 아크릴은 윗판을 덮기 전에 위에서 슬라이드</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>3면도 (제3각법, 단위 mm)</h2>
+  <p class="lede">윗면도는 앞면도 위에, 옆면도(오른쪽)는 앞면도 오른쪽에 놓았습니다.</p>
+  <div class="sheet">
+    <div>{{TOP}}</div>
+    <div class="tb"><b>키링 슬라이드 프레임</b><span>재질: 백색 반투명 아크릴 3T</span><span>컬러: 3T 컬러 아크릴 × 3</span><span>단위: mm · 척도 없음</span><span>투상: 제3각법</span></div>
+    <div class="fr">{{FRONT}}</div>
+    <div class="sd">{{SIDE}}</div>
+  </div>
+  <div class="legend"><span><i style="color:var(--ink)"></i>외형선</span><span><i style="color:var(--mute);border-top-style:dashed"></i>숨은선 (컬러 아크릴)</span><span><i style="color:var(--eng)"></i>각인선 (전통 문양)</span></div>
+
+  <h2 style="margin-top:40px">단면 — 계단 홈 구조</h2>
+  <p class="lede">옆에서 보면 앞·뒤 3mm 프레임 사이에 3mm 들어가고(홈) 2mm 나오는(턱) 3/2/3/2/3 계단이 됩니다. 턱은 좌·우 빗살 가이드(F)가 만들고, 가운데는 비어 있어 실이 지나갑니다.</p>
+  <div class="secs">
+    <div class="card">{{SECA}}</div>
+    <div class="card">{{SECB}}</div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>부품표</h2>
+  <table class="stack">
+    <thead><tr><th>기호</th><th>부품</th><th style="text-align:right">크기 (mm)</th><th style="text-align:right">수량</th><th>비고</th></tr></thead>
+    <tbody>{{TABLE}}</tbody>
+  </table>
+
+  <h2 style="margin-top:40px">레이저 커팅 파일</h2>
+  <p class="lede">빨강은 커팅(선 굵기 0.01), 파랑은 각인, 회색 글자는 부품 이름이라 가공 전에 지워 주세요. 같은 파일이 저장소에 <code>cut_frame.svg/.dxf</code>, <code>cut_color.svg/.dxf</code>로 있습니다.</p>
+  <div class="cuts">
+    <div class="card"><div class="row"><b>프레임 — 백색 반투명 3T</b><button type="button" data-copy="rawframe">SVG 복사</button></div><div style="margin-top:10px">{{CUTFRAME}}</div></div>
+    <div class="card"><div class="row"><b>컬러 아크릴 블랭크 — 3T</b><button type="button" data-copy="rawcolor">SVG 복사</button></div><div style="margin-top:10px">{{CUTCOLOR}}</div><p class="cap">한글 겹침 디자인은 이 사각형 안에서 자유롭게. 아랫변·좌우 변 일부는 홈에 걸려야 하므로 남겨 두세요.</p></div>
+  </div>
+  <p class="cap" id="copymsg" aria-live="polite"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap notes">
+  <div>
+    <h2>조립 순서</h2>
+    <ol>
+      <li>뒷판(B)을 눕히고 밑판(C), 좌·우 옆판(E)을 세워 붙입니다.</li>
+      <li>옆판 안쪽에 빗살 가이드(F)를 붙입니다. 아래쪽 받침 부분이 밑판에 닿게 맞추면 턱 위치가 자동으로 맞습니다.</li>
+      <li>두 빗살 가이드 사이 바닥에 바닥 받침(G)을 놓습니다.</li>
+      <li>앞판(A)을 덮어 붙입니다. 이제 위쪽이 열린 상자입니다.</li>
+      <li>컬러 아크릴 3장을 위에서 각 홈으로 밀어 넣습니다.</li>
+      <li>윗판(D)을 덮고, 실을 구멍으로 넣어 아크릴 사이 2mm 틈으로 지나가게 묶습니다.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>가공 메모</h2>
+    <ul>
+      <li>홈 폭은 요청대로 정확히 3mm입니다. 3T 아크릴은 실제 2.8~3.2mm로 편차가 있어, 뻑뻑하면 홈 3.2 / 턱 1.8로 바꿔 주세요(<code>generate.py</code>의 <code>SLOT</code>, <code>GAP</code>).</li>
+      <li>컬러 아크릴은 좌우 0.3mm, 위 0.5mm 여유를 두었습니다.</li>
+      <li>실 구멍 4개는 가운데 기준 좌우 2.5mm, 깊이 7 / 12mm 위치로, 구멍 사이 간격이 가로·세로 모두 3mm인 단추 배열입니다.</li>
+      <li>윗판을 접착하면 아크릴을 다시 뺄 수 없습니다. 교체하려면 윗판만 접착하지 않고 실로 고정하세요.</li>
+      <li>빗살 가이드의 턱은 폭 2mm로 가늘어서, 커팅 후 부러지지 않게 조심히 떼어 주세요.</li>
+    </ul>
+  </div>
+</div></section>
+<script type="text/plain" id="rawframe">{{RAWFRAME}}</script>
+<script type="text/plain" id="rawcolor">{{RAWCOLOR}}</script>
+<script>
+{
+  const msg = document.getElementById('copymsg');
+  const unesc = t => t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const txt = unesc(document.getElementById(b.dataset.copy).textContent);
+    try { await navigator.clipboard.writeText(txt); msg.textContent = 'SVG 코드를 복사했습니다. 메모장에 붙여 .svg로 저장하세요.'; }
+    catch (e) { msg.textContent = '복사가 막혔습니다. 저장소의 SVG/DXF 파일을 사용하세요.'; }
+  }));
+}
+</script>
+</body>
+</html>
