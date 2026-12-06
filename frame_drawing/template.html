@@ -51,6 +51,15 @@ h2{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:700}
 .dwg .lbl{font-size:13px;fill:var(--mute)}
 .dwg .vt{font-size:15px;font-weight:700}
 .secs{display:grid;grid-template-columns:minmax(0,380fr) minmax(0,500fr);gap:16px;margin-top:20px}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:14px}
+.jc{margin:0;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px;color:var(--ink)}
+.jc svg{display:block;width:100%;height:auto}
+.jc figcaption{display:flex;flex-direction:column;font-size:13px;margin-top:4px;line-height:1.35}
+.jc figcaption b{font-size:16px}.jc figcaption span{color:var(--mute)}
+.cmps{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:14px}
+.cmp{margin:0;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:10px}
+.cmp svg{display:block;width:100%;height:auto}.cmp figcaption{margin-top:6px;font-size:15px}.cmp b{font-size:20px}
+.dwg .cutout{stroke:#e0261b;stroke-width:1.4}.dwg .cutin{stroke:#1f4fd6;stroke-width:1.4}
 .legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:12px}
 .legend i{display:inline-block;width:26px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
 table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--rule);margin-top:16px;font-size:15px}
@@ -75,13 +84,13 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
 <body>
 <section class="band"><div class="wrap">
   <h1>접착제 없이 끼워 조립하는 한글 키링 프레임</h1>
-  <p class="lede">부품 6개가 모두 위에서 아래로만 꽂히고, 키링 실이 윗판과 밑판을 위아래로 조여 전체를 잡아 줍니다. 앞면은 50 × 50mm 그대로이고, 컬러 아크릴 3장은 2mm 간격으로 위에서 밀어 넣습니다.</p>
+  <p class="lede">부품 6개가 모두 위에서 아래로만 꽂히고, 키링 실이 윗판과 밑판을 조여 전체를 잡아 줍니다. 안에는 5×5 칸 자모를 뚫은 컬러 아크릴 3장(초성 파랑 · 중성 노랑 · 종성 빨강)이 2mm 간격으로 들어갑니다. 아래 그림은 “한” 조합입니다.</p>
   <ul class="specs">
     <li>외형 <b>50 × 50 × 23mm</b></li><li>접착제 <b>없음</b></li>
-    <li>프레임 <b>백색 반투명 3T</b></li>
+    <li>프레임 <b>백색 반투명 스리(무광) 아스텔 3T</b></li>
     <li>깊이 <b>2 + 3 + 3/2/3/2/3 + 3 + 2</b></li>
     <li>실 구멍 <b>Ø2 × 4</b></li>
-    <li>컬러 아크릴 <b>43.4 × 43.5 × 3장</b></li>
+    <li>자모 판 <b>초성 파랑 · 중성 노랑 · 종성 빨강 3T</b></li>
   </ul>
   <div class="hero">
     <figure class="card" style="margin:0">{{ASSEMBLED}}<figcaption class="cap">조립 예상 모습 — 빨간 선이 실 경로 (윗판 → 아크릴 사이 → 밑판 → 다시 위로)</figcaption></figure>
@@ -94,14 +103,14 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   <p class="lede">윗면도는 앞면도 위에, 옆면도(오른쪽)는 앞면도 오른쪽에 놓았습니다.</p>
   <div class="sheet">
     <div>{{TOP}}</div>
-    <div class="tb"><b>키링 슬라이드 프레임 (무접착)</b><span>재질: 백색 반투명 아크릴 3T</span><span>컬러: 3T 컬러 아크릴 × 3</span><span>단위: mm · 척도 없음</span><span>투상: 제3각법</span></div>
+    <div class="tb"><b>키링 슬라이드 프레임 (무접착)</b><span>재질: 백색 반투명 스리 아스텔 3T</span><span>컬러: 3T 컬러 아크릴 × 3</span><span>단위: mm · 척도 없음</span><span>투상: 제3각법</span></div>
     <div class="fr">{{FRONT}}</div>
     <div class="sd">{{SIDE}}</div>
   </div>
-  <div class="legend"><span><i style="color:var(--ink)"></i>외형선</span><span><i style="color:var(--mute);border-top-style:dashed"></i>숨은선 (컬러 아크릴)</span><span><i style="color:var(--eng)"></i>각인선 (전통 문양)</span><span><i style="color:var(--ink)"></i>꼭지 끝은 윗면·밑면에 네모로 보임</span></div>
+  <div class="legend"><span><i style="color:var(--ink)"></i>외형선</span><span><i style="color:var(--mute);border-top-style:dashed"></i>숨은선 (컬러 아크릴)</span><span><i style="color:var(--ink)"></i>꼭지 끝은 윗면·밑면에 네모로 보임</span></div>
 
-  <h2 style="margin-top:40px">홈 구조와 컬러 아크릴 외곽</h2>
-  <p class="lede">옆면이 열려 있어 3mm 안쪽의 빗살 가이드(F)가 3/2/3/2/3 계단으로 보입니다. 가운데는 비어 있어 실이 아크릴 사이로 지나갑니다. 컬러 아크릴 아래 양 모서리를 따내면 빗살 받침에 걸려 옆으로 빠지지 않습니다.</p>
+  <h2 style="margin-top:40px">홈 구조와 자모 판 상세</h2>
+  <p class="lede">옆면이 열려 있어 3mm 안쪽의 빗살 가이드(F)가 3/2/3/2/3 계단으로 보입니다. 자모 판은 네 모서리를 3 × 5.05mm씩 따내 상하·좌우 대칭이라, 앞뒤로 돌리거나 위아래로 뒤집어 끼워도 같은 자리에 들어갑니다. 5×5 칸(29mm)은 창(34mm) 안에 모두 보입니다.</p>
   <div class="secs">
     <div class="card">{{BLANK}}</div>
     <div class="card">{{SECB}}</div>
@@ -109,18 +118,25 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>부품표</h2>
+  <h2>자모 판 — 초성 파랑 (종성 빨강은 같은 모양)</h2>
+  <p class="lede">글자 획을 판에 뚫어(내부 커팅) 빛이 글자 모양으로 지나갑니다. 가운데가 떨어져 나갈 ㅁ ㅂ ㅇ ㅍ ㅎ은 가운데에 2mm 세로 다리를 남겨 갈랐습니다. ㄱ은 180° 돌리면 ㄴ이 됩니다.</p>
+  <div class="jgrid">{{CHO}}</div>
+  <h2 style="margin-top:36px">자모 판 — 중성 노랑</h2>
+  <p class="lede">뒤집으면 바뀌는 모음은 한 장씩만: ㅏ는 앞뒤로 돌리면 ㅓ, ㅑ는 ㅕ, ㅗ는 위아래로 뒤집으면 ㅜ, ㅛ는 ㅠ.</p>
+  <div class="jgrid">{{JUNG}}</div>
+  <h2 style="margin-top:36px">겹쳤을 때 앞에서 본 모습</h2>
+  <p class="lede">앞에서부터 파랑(초성) · 노랑(중성) · 빨강(종성) 순서로 겹칩니다. 판이 모두 겹친 곳은 어둡고, 뚫린 획을 통해 뒤쪽 판의 색이 비칩니다.</p>
+  <div class="cmps">{{COMPOSITES}}</div>
+
+  <h2 style="margin-top:40px">부품표</h2>
   <table class="stack">
     <thead><tr><th>기호</th><th>부품</th><th style="text-align:right">크기 (mm)</th><th style="text-align:right">수량</th><th>비고</th></tr></thead>
     <tbody>{{TABLE}}</tbody>
   </table>
 
   <h2 style="margin-top:40px">레이저 커팅 파일</h2>
-  <p class="lede">끼움 테스트(T)를 먼저 잘라 3T 조각이 꼭 맞는 구멍 크기를 확인하세요. 빨강은 커팅(선 굵기 0.01), 파랑은 각인, 회색 글자는 부품 이름이라 가공 전에 지워 주세요. 같은 파일이 저장소에 <code>cut_frame.svg/.dxf</code>, <code>cut_color.svg/.dxf</code>로 있습니다.</p>
-  <div class="cuts">
-    <div class="card"><div class="row"><b>프레임 — 백색 반투명 3T</b><button type="button" data-copy="rawframe">SVG 복사</button></div><div style="margin-top:10px">{{CUTFRAME}}</div></div>
-    <div class="card"><div class="row"><b>컬러 아크릴 블랭크 — 3T</b><button type="button" data-copy="rawcolor">SVG 복사</button></div><div style="margin-top:10px">{{CUTCOLOR}}</div><p class="cap">한글 겹침 디자인은 이 외곽 안에서. 좌우 끝 3mm는 홈에 들어가고, 아래 따낸 모서리는 받침에 걸리니 그대로 두세요.</p></div>
-  </div>
+  <p class="lede">모든 판은 3T입니다. <b style="color:#e0261b">빨강 = 외부 커팅</b>, <b style="color:#1f4fd6">파랑 = 내부 커팅</b>(선 굵기 0.01). 내부를 먼저, 외부를 나중에 자르면 됩니다. 회색 글자는 부품 이름이라 가공 전에 지워 주세요. 같은 파일이 저장소에 SVG와 DXF(레이어 OUTER / INNER)로 있습니다.</p>
+  <div class="cuts">{{CUTS}}</div>
   <p class="cap" id="copymsg" aria-live="polite"></p>
 </div></section>
 
@@ -143,12 +159,11 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
       <li>남는 방향은 위아래뿐인데, 실이 윗판과 밑판을 함께 감아 조입니다. 실을 풀면 언제든 분해해 컬러 아크릴을 바꿀 수 있습니다.</li>
       <li>구멍은 꼭지와 같은 크기(0 공차)입니다. 레이저 커팅으로 0.1~0.2mm가 타서 없어지므로 대개 살짝 빡빡하거나 꼭 맞습니다. 테스트에서 헐거우면 <code>generate.py</code>의 <code>KERF</code>를 0.05~0.1로 올려 다시 만드세요.</li>
       <li>요청대로 홈 3mm / 턱 2mm입니다. 컬러 아크릴이 두꺼워 안 들어가면 <code>SLOT</code>, <code>GAP</code>을 3.2 / 1.8로 바꾸세요.</li>
+      <li>프레임(백색 스리 아스텔)과 컬러 아크릴 모두 3T로 자릅니다. 홈·꼭지·구멍이 전부 3mm 기준이라 두께가 다르면 끼워지지 않습니다. 스리(무광) 면은 바깥쪽으로 두면 깔끔합니다.</li>
       <li>빗살은 폭 2mm로 가늘어서 커팅 후 떼어낼 때 조심하세요. 조립되면 위아래가 구멍에 잡혀 튼튼합니다.</li>
     </ul>
   </div>
 </div></section>
-<script type="text/plain" id="rawframe">{{RAWFRAME}}</script>
-<script type="text/plain" id="rawcolor">{{RAWCOLOR}}</script>
 <script>
 {
   const msg = document.getElementById('copymsg');

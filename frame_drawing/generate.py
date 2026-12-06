@@ -14,6 +14,7 @@ python3 generate.py  ->  index.html, cut_frame.svg/.dxf, cut_color.svg/.dxf
 import math
 import os
 import numpy as np
+import jamo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -38,8 +39,8 @@ CLR = 0.3
 KERF = 0.0   # 끼움이 헐거우면 0.05~0.1 : 꼭지는 커지고 구멍은 작아짐
 
 G_X0, G_X1 = T + CLR, W - T - CLR          # 3.3 .. 46.7  (43.4)
-G_Y0, G_Y1 = T, H - T - 0.5                # 3 .. 46.5    (43.5)
-NOTCH_X, NOTCH_Y = FX[0] + T + CLR, T + BASE + CLR   # 6.3, 8.3
+G_Y0, G_Y1 = T + 0.25, H - T - 0.25        # 3.25 .. 46.75 (43.5, 위아래 대칭)
+NOTCH_X, NOTCH_Y = FX[0] + T + CLR, T + BASE + CLR   # 6.3, 8.3  (위 모서리도 같은 크기로 따냄)
 
 
 def rect(x0, y0, x1, y1):
@@ -100,11 +101,14 @@ def cap_holes(top):
 
 
 def color_blank():
-    return [(NOTCH_X, G_Y0), (W - NOTCH_X, G_Y0), (W - NOTCH_X, NOTCH_Y), (G_X1, NOTCH_Y), (G_X1, G_Y1),
-            (G_X0, G_Y1), (G_X0, NOTCH_Y), (NOTCH_X, NOTCH_Y)]
+    """네 모서리를 모두 따내 상하·좌우 대칭: 뒤집어 끼워도 같은 자리에 들어감."""
+    ty = H - NOTCH_Y
+    return [(NOTCH_X, G_Y0), (W - NOTCH_X, G_Y0), (W - NOTCH_X, NOTCH_Y), (G_X1, NOTCH_Y), (G_X1, ty),
+            (W - NOTCH_X, ty), (W - NOTCH_X, G_Y1), (NOTCH_X, G_Y1), (NOTCH_X, ty), (G_X0, ty),
+            (G_X0, NOTCH_Y), (NOTCH_X, NOTCH_Y)]
 
 
-ENGRAVE = [((T, T), (T, H - T)), ((W - T, T), (W - T, H - T))]   # 앞판 세로 각인선 (가로선은 윗판/밑판 이음매)
+ENGRAVE = []   # 각인 없음: 커팅은 외부(빨강) / 내부(파랑) 두 가지 색만 사용
 
 WHITE = "#f4f6f7"
 COLORS = ["#2f5bd3", "#c6d43c", "#ff6a2a"]
@@ -117,7 +121,40 @@ PARTS = [
     ("F", "빗살 가이드 좌", "YZ", comb(), [], FX[0], 1, WHITE),
     ("F", "빗살 가이드 우", "YZ", comb(), [], FX[1], 1, WHITE),
 ]
-COLOR_PARTS = [("K%d" % (i + 1), "컬러 아크릴 %d" % (i + 1), "XY", color_blank(), [], Z_SLOTS[i], 1, COLORS[i]) for i in range(3)]
+COLOR_NAMES = ["초성 (파랑)", "중성 (노랑)", "종성 (빨강)"]
+
+
+def rot180(pts):
+    return [(W - x, H - y) for x, y in pts]
+
+
+def mirror(pts):
+    return [(W - x, y) for x, y in reversed(pts)]
+
+
+def jamo_plate(ch, xf=None):
+    o, hs, br = jamo.plate(color_blank(), ch)
+    if xf:
+        o, hs = xf(o), [xf(h) for h in hs]
+    return o, hs, br
+
+
+def sample(word):
+    """예: (('ㅎ',None), ('ㅏ',None), ('ㄱ',rot180)) -> 3장 부품 리스트"""
+    out = []
+    for i, (ch, xf) in enumerate(word):
+        o, hs, _ = jamo_plate(ch, xf)
+        out.append(("K%d" % (i + 1), COLOR_NAMES[i], "XY", o, hs, Z_SLOTS[i], 1, COLORS[i]))
+    return out
+
+
+SAMPLES = {
+    "한": (("ㅎ", None), ("ㅏ", None), ("ㄱ", rot180)),
+    "글": (("ㄱ", None), ("ㅡ", None), ("ㄹ", None)),
+    "빛": (("ㅂ", None), ("ㅣ", None), ("ㅊ", None)),
+    "곰": (("ㄱ", None), ("ㅗ", None), ("ㅁ", None)),
+}
+COLOR_PARTS = sample(SAMPLES["한"])
 TEST = ("T", "끼움 테스트", "XY", rect(0, 0, 30, 12),
         [rect(3 + i * 9, 3, 3 + i * 9 + 6, 3 + w) for i, w in enumerate((2.9, 3.0, 3.1))], 0, 1, WHITE)
 LABEL = {"빗살 가이드 좌": "(좌)", "빗살 가이드 우": "(우)", "끼움 테스트": "끼움 테스트 2.9/3.0/3.1"}
@@ -275,18 +312,17 @@ def layout(parts, gap=4.0, sheet_w=200.0):
     return placed, y + rowh + gap
 
 
-def cut_files(parts, fname, title, engrave=True):
-    placed, total_h = layout(parts)
-    sw = 200
+def cut_files(parts, fname, title, engrave=True, sw=200):
+    placed, total_h = layout(parts, sheet_w=sw)
     total_h += 6
     els, dxf = [], []
     for p, dx, dy, w, h, x, y in placed:
         pid, name, plane, outline, holes, *_ = p
-        for lp in [outline] + holes:
+        for i, lp in enumerate([outline] + holes):
             pts = [(a + dx, total_h - (b + dy)) for a, b in lp]   # SVG y 아래로
-            els.append('<path d="M%sZ" fill="none" stroke="#ff0000" stroke-width="0.01"/>'
-                       % "L".join("%.3f,%.3f" % q for q in pts))
-            dxf.append(("CUT", [(a + dx, b + dy) for a, b in lp]))
+            els.append('<path d="M%sZ" fill="none" stroke="%s" stroke-width="0.01"/>'
+                       % ("L".join("%.3f,%.3f" % q for q in pts), "#ff0000" if i == 0 else "#0000ff"))
+            dxf.append(("OUTER" if i == 0 else "INNER", [(a + dx, b + dy) for a, b in lp]))
         if engrave and pid == "A":
             for (a1, b1), (a2, b2) in ENGRAVE:
                 els.append('<path d="M%.3f,%.3fL%.3f,%.3f" fill="none" stroke="#0000ff" stroke-width="0.01"/>'
@@ -296,7 +332,7 @@ def cut_files(parts, fname, title, engrave=True):
                    % (x, total_h - (y + h) - 1.2, pid, LABEL.get(name, "")))
     svg = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<svg xmlns="http://www.w3.org/2000/svg" width="%dmm" height="%.1fmm" viewBox="0 0 %d %.3f">\n'
-           '<!-- %s | 빨강 = 커팅(0.01) / 파랑 = 각인 / 회색 글자 = 참고용, 가공 전 삭제 -->\n%s\n</svg>\n'
+           '<!-- %s | 빨강 = 외부 커팅 / 파랑 = 내부 커팅 (선 0.01) / 회색 글자 = 참고용, 가공 전 삭제 -->\n%s\n</svg>\n'
            % (sw, total_h, sw, total_h, title, "\n".join(els)))
     with open(os.path.join(HERE, fname + ".svg"), "w", encoding="utf-8") as f:
         f.write(svg)
@@ -305,13 +341,13 @@ def cut_files(parts, fname, title, engrave=True):
 
 
 def write_dxf(path, items):
-    """R12 DXF: 폐곡선/선분을 LINE 으로 기록 (레이어 CUT / ENGRAVE)."""
+    """R12 DXF: 폐곡선을 LINE 으로 기록 (레이어 OUTER=빨강 외부 / INNER=파랑 내부)."""
     out = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
            "0", "SECTION", "2", "ENTITIES"]
     for layer, pts in items:
         segs = list(zip(pts, pts[1:])) + ([(pts[-1], pts[0])] if len(pts) > 2 else [])
         for (x1, y1), (x2, y2) in segs:
-            out += ["0", "LINE", "8", layer, "62", "1" if layer == "CUT" else "5",
+            out += ["0", "LINE", "8", layer, "62", "1" if layer == "OUTER" else "5",
                     "10", "%.4f" % x1, "20", "%.4f" % y1, "30", "0", "11", "%.4f" % x2, "21", "%.4f" % y2, "31", "0"]
     out += ["0", "ENDSEC", "0", "EOF"]
     with open(path, "w") as f:
@@ -429,27 +465,90 @@ def section_plan():
 
 
 def blank_view():
-    """컬러 아크릴 외곽 템플릿."""
-    s = Sheet(6)
-    ox, oy = 60, 330
-    s.el.append('<path d="M%sZ" fill="#c6d43c" fill-opacity=".35"/>' % "L".join(
-        "%.1f,%.1f" % (ox + (x - G_X0) * s.s, oy - (y - G_Y0) * s.s) for x, y in color_blank()))
-    pts = [(x - G_X0, y - G_Y0) for x, y in color_blank()]
-    s.P(pts, ox, oy)
+    """자모 판 상세 (ㅂ 예시): 외곽, 5x5 칸, 가운데 다리."""
+    s = Sheet(7.4)
+    ox, oy = 70, 430
+    o, hs, _ = jamo_plate("ㅂ")
+    d = "M" + "L".join("%.1f,%.1f" % (ox + (x - G_X0) * s.s, oy - (y - G_Y0) * s.s) for x, y in o) + "Z"
+    for h in hs:
+        d += "M" + "L".join("%.1f,%.1f" % (ox + (x - G_X0) * s.s, oy - (y - G_Y0) * s.s) for x, y in h) + "Z"
+    s.el.append('<path d="%s" fill="#2f5bd3" fill-opacity=".28" fill-rule="evenodd"/>' % d)
+    sh = lambda pts: [(x - G_X0, y - G_Y0) for x, y in pts]
+    g0x, g0y = jamo.GX0 - G_X0, jamo.GY0 - G_Y0
+    for k in range(6):
+        s.L(g0x + k * jamo.CELL, g0y, g0x + k * jamo.CELL, g0y + jamo.GRID, ox, oy, "ctr")
+        s.L(g0x, g0y + k * jamo.CELL, g0x + jamo.GRID, g0y + k * jamo.CELL, ox, oy, "ctr")
+    s.P(sh(window()), ox, oy, "hid")
+    s.P(sh(o), ox, oy, "o cutout")
+    for h in hs:
+        s.P(sh(h), ox, oy, "o cutin")
     w, h = G_X1 - G_X0, G_Y1 - G_Y0
     nx, ny = NOTCH_X - G_X0, NOTCH_Y - G_Y0
-    s.dimh(0, w, 0, 46, ox, oy)
-    s.dimh(0, nx, ny, 22, ox, oy)
-    s.dimv(0, h, 0, -30, ox, oy)
-    s.dimv(0, ny, w, 26, ox, oy)
-    s.T(ox + w * s.s / 2, oy - h * s.s / 2, "한글 디자인 영역", "lbl")
-    s.T(ox + w * s.s / 2, oy + 88, "컬러 아크릴 외곽 (3T × 3장)", "vt")
-    return s.svg(380, 440)
+    s.dimh(0, w, 0, 50, ox, oy)
+    s.dimh(g0x, g0x + jamo.GRID, 0, 26, ox, oy)
+    s.dimh(g0x, g0x + jamo.CELL, h, -24, ox, oy)
+    bx = jamo.CX - G_X0
+    s.dimh(bx - jamo.BRIDGE / 2, bx + jamo.BRIDGE / 2, h, -48, ox, oy, txt="다리 2", tpos=bx + 6)
+    s.dimh(0, nx, h, -24, ox, oy)
+    s.dimv(0, h, 0, -50, ox, oy)
+    s.dimv(g0y, g0y + jamo.GRID, 0, -26, ox, oy)
+    s.dimv(0, ny, w, 26, ox, oy, txt=fmt(ny))
+    s.T(ox + w * s.s / 2, oy + 92, "자모 판 상세 (ㅂ 예시) · 5×5 칸 5.8mm", "vt")
+    return s.svg(470, 545)
+
+
+def plate_svg(o, hs, color, view=(G_X0 - 1, G_Y0 - 1, G_X1 + 1, G_Y1 + 1), win=True):
+    x0, y0, x1, y1 = view
+    f = lambda pts: "M" + "L".join("%.2f,%.2f" % (x - x0, y1 - y) for x, y in pts) + "Z"
+    d = f(o) + "".join(f(h) for h in hs)
+    out = '<path d="%s" fill="%s" fill-opacity=".85" fill-rule="evenodd" stroke="#e0261b" stroke-width=".35"/>' % (d, color)
+    out += "".join('<path d="%s" fill="none" stroke="#1f4fd6" stroke-width=".35"/>' % f(h) for h in hs)
+    if win:
+        out += '<path d="%s" fill="none" stroke="currentColor" stroke-width=".3" stroke-dasharray="1.2 .8" opacity=".6"/>' % f(window())
+    return '<svg viewBox="0 0 %.2f %.2f" xmlns="http://www.w3.org/2000/svg">%s</svg>' % (x1 - x0, y1 - y0, out)
+
+
+def jamo_cards(group, color, ch_note_map):
+    cards = []
+    for ch, label, note in group:
+        o, hs, br = jamo_plate(ch)
+        extra = "가운데 다리" if br else ""
+        sub = " · ".join(t for t in (note, extra) if t)
+        cards.append('<figure class="jc">%s<figcaption><b>%s</b><span>%s</span></figcaption></figure>'
+                     % (plate_svg(o, hs, color), label, sub or "&nbsp;"))
+    return "".join(cards)
+
+
+def composite(word):
+    """앞에서 본 모습: 3장을 겹쳐 빛에 비춘 색 (multiply)."""
+    parts = sample(SAMPLES[word])
+    x0, y0, x1, y1 = 0, 0, W, H
+    f = lambda pts: "M" + "L".join("%.2f,%.2f" % (x - x0, y1 - y) for x, y in pts) + "Z"
+    layers = ""
+    for pid, name, plane, o, hs, z, q, col in reversed(parts):
+        layers += '<path d="%s" fill="%s" fill-opacity=".78" fill-rule="evenodd" style="mix-blend-mode:multiply"/>' % (
+            f(o) + "".join(f(h) for h in hs), col)
+    frame = '<path d="%s%s" fill="#f4f6f7" fill-rule="evenodd" stroke="#8a9399" stroke-width=".4"/>' % (f(rect(0, 0, W, H)), f(window()))
+    seams = '<path d="M0,%.1fH50M0,%.1fH50" stroke="#8a9399" stroke-width=".3"/>' % (H - T, T)
+    return ('<figure class="cmp"><svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#fff"/>'
+            '<g style="isolation:isolate">%s</g>%s%s</svg><figcaption><b>%s</b> = %s</figcaption></figure>'
+            % (layers, frame, seams, word, " + ".join("ㄴ" if xf else c for c, xf in SAMPLES[word])))
 
 
 def main():
-    frame_svg = cut_files(PARTS + [TEST], "cut_frame", "프레임: 백색 반투명 아크릴 3T (무접착 끼움식)")
-    color_svg = cut_files(COLOR_PARTS, "cut_color", "컬러 아크릴 3T 외곽 (디자인은 이 안에서)", engrave=False)
+    test = TEST
+    frame_svg = cut_files(PARTS + [test], "cut_frame", "프레임: 백색 반투명 스리(무광) 아크릴 3T")
+    sets = [("cut_choseong_blue", "초성 자음 - 파랑 컬러 아크릴 3T", jamo.CHOSEONG, COLORS[0]),
+            ("cut_jungseong_yellow", "중성 모음 - 노랑 컬러 아크릴 3T", jamo.JUNGSEONG, COLORS[1]),
+            ("cut_jongseong_red", "종성 자음(받침) - 빨강 컬러 아크릴 3T", jamo.CHOSEONG, COLORS[2])]
+    previews = []
+    for fname, title, group, col in sets:
+        parts = []
+        for ch, label, note in group:
+            o, hs, _ = jamo_plate(ch)
+            parts.append((label.replace(" ", ""), label, "XY", o, hs, 0, 1, col))
+        svg = cut_files(parts, fname, title, sw=300)
+        previews.append((fname, title, svg))
 
     all_parts = PARTS + COLOR_PARTS
     assembled = iso_svg(all_parts, scale=7.0, thread=THREAD)
@@ -461,23 +560,30 @@ def main():
     exploded = iso_svg(all_parts, expl, scale=4.4)
 
     rows = [
-        ("A", "앞판 (전통 문양)", "50 × 50", "1", "창 34×34 + 모서리 사각 돌기, 위아래 꼭지 2개씩, 세로 각인선"),
-        ("B", "뒷판", "50 × 50", "1", "앞판과 같음 (각인 없음)"),
+        ("A", "앞판 (전통 문양)", "50 × 50", "1", "창 34×34 + 모서리 사각 돌기, 위아래 꼭지 2개씩"),
+        ("B", "뒷판", "50 × 50", "1", "앞판과 같음"),
         ("C", "밑판", "50 × 23", "1", "꼭지 구멍 6, 실 구멍 Ø2 × 4"),
         ("D", "윗판", "50 × 23", "1", "꼭지 구멍 8, 실 구멍 Ø2 × 4"),
         ("F", "빗살 가이드", "13 × 50", "2", "받침 + 빗살 2개, 3/2/3/2/3 계단"),
         ("T", "끼움 테스트", "30 × 12", "1", "구멍 2.9 / 3.0 / 3.1, 먼저 잘라 끼움 확인"),
-        ("K", "컬러 아크릴", "43.4 × 43.5", "3", "아래 양 모서리 3 × 5.3 따냄"),
+        ("초성", "파랑 자모 판", "43.4 × 43.5", "13", "ㄱ(ㄴ) ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ"),
+        ("중성", "노랑 자모 판", "43.4 × 43.5", "6", "ㅏ(ㅓ) ㅑ(ㅕ) ㅗ(ㅜ) ㅛ(ㅠ) ㅡ ㅣ"),
+        ("종성", "빨강 자모 판", "43.4 × 43.5", "13", "초성과 같은 모양, 빨강"),
     ]
     table = "".join('<tr><td class="pid">%s</td><td>%s</td><td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>' % r for r in rows)
+
+    cuts = "".join('<div class="card"><div class="row"><b>%s</b><button type="button" data-copy="%s">SVG 복사</button></div>'
+                   '<div style="margin-top:10px">%s</div><script type="text/plain" id="%s">%s</script></div>'
+                   % (t, n, flat_preview(sv), n, esc(sv)) for n, t, sv in [("cut_frame", "프레임 — 백색 반투명 스리 3T", frame_svg)] + previews)
 
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     html = (tpl.replace("{{ASSEMBLED}}", assembled).replace("{{EXPLODED}}", exploded)
             .replace("{{FRONT}}", front_view()).replace("{{TOP}}", top_view()).replace("{{SIDE}}", side_view())
             .replace("{{BLANK}}", blank_view()).replace("{{SECB}}", section_plan())
-            .replace("{{CUTFRAME}}", flat_preview(frame_svg)).replace("{{CUTCOLOR}}", flat_preview(color_svg))
-            .replace("{{TABLE}}", table)
-            .replace("{{RAWFRAME}}", esc(frame_svg)).replace("{{RAWCOLOR}}", esc(color_svg)))
+            .replace("{{CHO}}", jamo_cards(jamo.CHOSEONG, COLORS[0], None))
+            .replace("{{JUNG}}", jamo_cards(jamo.JUNGSEONG, COLORS[1], None))
+            .replace("{{COMPOSITES}}", "".join(composite(w) for w in SAMPLES))
+            .replace("{{CUTS}}", cuts).replace("{{TABLE}}", table))
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     print("ok")
