@@ -28,7 +28,7 @@ h2{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:700}
 .card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px;position:relative}
 .card svg{display:block;width:100%;height:auto}
 .cap{font-size:14px;color:var(--mute);margin:6px 2px 0}
-.sheet{display:grid;grid-template-columns:minmax(0,490fr) minmax(0,250fr);grid-template-rows:auto auto;gap:0;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;margin-top:20px}
+.sheet{display:grid;grid-template-columns:minmax(0,490fr) minmax(0,290fr);grid-template-rows:auto auto;gap:0;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;margin-top:20px}
 .sheet>div{padding:8px;border-color:var(--rule)}
 .sheet .tb{border-left:1px solid var(--rule);font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:14px}
 .tb b{font-size:15px}
@@ -39,6 +39,7 @@ h2{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:700}
 .dwg .thin{stroke-width:.9}
 .dwg .cutf{fill:var(--glass)}
 .dwg .comb{fill:light-dark(#cfd8dc,#3b4a52);stroke-width:1.4}
+.dwg .tabend{fill:light-dark(#dfe5e8,#3b4a52);stroke-width:1.1}
 .dwg .glass{fill:var(--glass);stroke:none}
 .dwg .hid{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:5 3}
 .dwg .eng{fill:none;stroke:var(--eng);stroke-width:1.1}
@@ -49,7 +50,7 @@ h2{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:700}
 .dwg .dt{font-size:13px;font-weight:500}
 .dwg .lbl{font-size:13px;fill:var(--mute)}
 .dwg .vt{font-size:15px;font-weight:700}
-.secs{display:grid;grid-template-columns:minmax(0,250fr) minmax(0,500fr);gap:16px;margin-top:20px}
+.secs{display:grid;grid-template-columns:minmax(0,380fr) minmax(0,500fr);gap:16px;margin-top:20px}
 .legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:12px}
 .legend i{display:inline-block;width:26px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
 table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--rule);margin-top:16px;font-size:15px}
@@ -73,18 +74,18 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <section class="band"><div class="wrap">
-  <h1>한글 키링 슬라이드 프레임 · 아크릴 커팅 도면</h1>
-  <p class="lede">앞면 50 × 50mm 백색 반투명 3T 아크릴 상자 안에 3T 컬러 아크릴 3장을 위에서 밀어 넣는 구조입니다. 장 사이는 2mm씩 띄우고, 그 2mm 틈 위 윗판에 실 구멍을 냈습니다.</p>
+  <h1>접착제 없이 끼워 조립하는 한글 키링 프레임</h1>
+  <p class="lede">부품 6개가 모두 위에서 아래로만 꽂히고, 키링 실이 윗판과 밑판을 위아래로 조여 전체를 잡아 줍니다. 앞면은 50 × 50mm 그대로이고, 컬러 아크릴 3장은 2mm 간격으로 위에서 밀어 넣습니다.</p>
   <ul class="specs">
-    <li>외형 <b>50 × 50 × 19mm</b></li>
+    <li>외형 <b>50 × 50 × 23mm</b></li><li>접착제 <b>없음</b></li>
     <li>프레임 <b>백색 반투명 3T</b></li>
-    <li>깊이 <b>3 + 3/2/3/2/3 + 3</b></li>
+    <li>깊이 <b>2 + 3 + 3/2/3/2/3 + 3 + 2</b></li>
     <li>실 구멍 <b>Ø2 × 4</b></li>
-    <li>컬러 아크릴 <b>43.4 × 40.5 이내 × 3장</b></li>
+    <li>컬러 아크릴 <b>43.4 × 43.5 × 3장</b></li>
   </ul>
   <div class="hero">
-    <figure class="card" style="margin:0">{{ASSEMBLED}}<figcaption class="cap">조립 예상 모습 — 앞·윗·오른쪽에서 본 등각 투상</figcaption></figure>
-    <figure class="card" style="margin:0">{{EXPLODED}}<figcaption class="cap">분해도 — 컬러 아크릴은 윗판을 덮기 전에 위에서 슬라이드</figcaption></figure>
+    <figure class="card" style="margin:0">{{ASSEMBLED}}<figcaption class="cap">조립 예상 모습 — 빨간 선이 실 경로 (윗판 → 아크릴 사이 → 밑판 → 다시 위로)</figcaption></figure>
+    <figure class="card" style="margin:0">{{EXPLODED}}<figcaption class="cap">분해도 — 밑판에 꽂고, 컬러 아크릴을 넣고, 윗판을 덮는 순서</figcaption></figure>
   </div>
 </div></section>
 
@@ -93,16 +94,16 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   <p class="lede">윗면도는 앞면도 위에, 옆면도(오른쪽)는 앞면도 오른쪽에 놓았습니다.</p>
   <div class="sheet">
     <div>{{TOP}}</div>
-    <div class="tb"><b>키링 슬라이드 프레임</b><span>재질: 백색 반투명 아크릴 3T</span><span>컬러: 3T 컬러 아크릴 × 3</span><span>단위: mm · 척도 없음</span><span>투상: 제3각법</span></div>
+    <div class="tb"><b>키링 슬라이드 프레임 (무접착)</b><span>재질: 백색 반투명 아크릴 3T</span><span>컬러: 3T 컬러 아크릴 × 3</span><span>단위: mm · 척도 없음</span><span>투상: 제3각법</span></div>
     <div class="fr">{{FRONT}}</div>
     <div class="sd">{{SIDE}}</div>
   </div>
-  <div class="legend"><span><i style="color:var(--ink)"></i>외형선</span><span><i style="color:var(--mute);border-top-style:dashed"></i>숨은선 (컬러 아크릴)</span><span><i style="color:var(--eng)"></i>각인선 (전통 문양)</span></div>
+  <div class="legend"><span><i style="color:var(--ink)"></i>외형선</span><span><i style="color:var(--mute);border-top-style:dashed"></i>숨은선 (컬러 아크릴)</span><span><i style="color:var(--eng)"></i>각인선 (전통 문양)</span><span><i style="color:var(--ink)"></i>꼭지 끝은 윗면·밑면에 네모로 보임</span></div>
 
-  <h2 style="margin-top:40px">단면 — 계단 홈 구조</h2>
-  <p class="lede">옆에서 보면 앞·뒤 3mm 프레임 사이에 3mm 들어가고(홈) 2mm 나오는(턱) 3/2/3/2/3 계단이 됩니다. 턱은 좌·우 빗살 가이드(F)가 만들고, 가운데는 비어 있어 실이 지나갑니다.</p>
+  <h2 style="margin-top:40px">홈 구조와 컬러 아크릴 외곽</h2>
+  <p class="lede">옆면이 열려 있어 3mm 안쪽의 빗살 가이드(F)가 3/2/3/2/3 계단으로 보입니다. 가운데는 비어 있어 실이 아크릴 사이로 지나갑니다. 컬러 아크릴 아래 양 모서리를 따내면 빗살 받침에 걸려 옆으로 빠지지 않습니다.</p>
   <div class="secs">
-    <div class="card">{{SECA}}</div>
+    <div class="card">{{BLANK}}</div>
     <div class="card">{{SECB}}</div>
   </div>
 </div></section>
@@ -115,34 +116,34 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   </table>
 
   <h2 style="margin-top:40px">레이저 커팅 파일</h2>
-  <p class="lede">빨강은 커팅(선 굵기 0.01), 파랑은 각인, 회색 글자는 부품 이름이라 가공 전에 지워 주세요. 같은 파일이 저장소에 <code>cut_frame.svg/.dxf</code>, <code>cut_color.svg/.dxf</code>로 있습니다.</p>
+  <p class="lede">끼움 테스트(T)를 먼저 잘라 3T 조각이 꼭 맞는 구멍 크기를 확인하세요. 빨강은 커팅(선 굵기 0.01), 파랑은 각인, 회색 글자는 부품 이름이라 가공 전에 지워 주세요. 같은 파일이 저장소에 <code>cut_frame.svg/.dxf</code>, <code>cut_color.svg/.dxf</code>로 있습니다.</p>
   <div class="cuts">
     <div class="card"><div class="row"><b>프레임 — 백색 반투명 3T</b><button type="button" data-copy="rawframe">SVG 복사</button></div><div style="margin-top:10px">{{CUTFRAME}}</div></div>
-    <div class="card"><div class="row"><b>컬러 아크릴 블랭크 — 3T</b><button type="button" data-copy="rawcolor">SVG 복사</button></div><div style="margin-top:10px">{{CUTCOLOR}}</div><p class="cap">한글 겹침 디자인은 이 사각형 안에서 자유롭게. 아랫변·좌우 변 일부는 홈에 걸려야 하므로 남겨 두세요.</p></div>
+    <div class="card"><div class="row"><b>컬러 아크릴 블랭크 — 3T</b><button type="button" data-copy="rawcolor">SVG 복사</button></div><div style="margin-top:10px">{{CUTCOLOR}}</div><p class="cap">한글 겹침 디자인은 이 외곽 안에서. 좌우 끝 3mm는 홈에 들어가고, 아래 따낸 모서리는 받침에 걸리니 그대로 두세요.</p></div>
   </div>
   <p class="cap" id="copymsg" aria-live="polite"></p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap notes">
   <div>
-    <h2>조립 순서</h2>
+    <h2>조립 순서 (접착제 없음)</h2>
     <ol>
-      <li>뒷판(B)을 눕히고 밑판(C), 좌·우 옆판(E)을 세워 붙입니다.</li>
-      <li>옆판 안쪽에 빗살 가이드(F)를 붙입니다. 아래쪽 받침 부분이 밑판에 닿게 맞추면 턱 위치가 자동으로 맞습니다.</li>
-      <li>두 빗살 가이드 사이 바닥에 바닥 받침(G)을 놓습니다.</li>
-      <li>앞판(A)을 덮어 붙입니다. 이제 위쪽이 열린 상자입니다.</li>
-      <li>컬러 아크릴 3장을 위에서 각 홈으로 밀어 넣습니다.</li>
-      <li>윗판(D)을 덮고, 실을 구멍으로 넣어 아크릴 사이 2mm 틈으로 지나가게 묶습니다.</li>
+      <li>밑판(C)을 놓습니다.</li>
+      <li>앞판(A)과 뒷판(B)의 아래 꼭지를 밑판 구멍에 꽂아 세웁니다. 밑판 앞뒤 2mm 턱이 꼭지를 막아 앞뒤로 넘어가지 않습니다.</li>
+      <li>빗살 가이드(F) 2개의 아래 꼭지를 밑판 양쪽 구멍에 꽂습니다(앞판과 뒷판 사이).</li>
+      <li>컬러 아크릴 3장을 위에서 각 홈으로 밀어 넣습니다. 따낸 아래 모서리가 빗살 받침 위에 걸칩니다.</li>
+      <li>윗판(D)을 덮습니다. 앞·뒷판 위 꼭지와 빗살 끝 4개가 윗판 구멍에 끼워집니다.</li>
+      <li>실 꿰기: 윗판 구멍 → 앞쪽 틈으로 내려가 밑판 구멍 → 밑판 아래로 옆 구멍 → 다시 올라와 윗판 → 뒤쪽 틈도 같은 방법으로 → 윗판 위에서 두 끝을 묶어 고리로. 매달면 실이 밑판을 끌어올려 전체가 조여집니다.</li>
     </ol>
   </div>
   <div>
-    <h2>가공 메모</h2>
+    <h2>왜 빠지지 않나</h2>
     <ul>
-      <li>홈 폭은 요청대로 정확히 3mm입니다. 3T 아크릴은 실제 2.8~3.2mm로 편차가 있어, 뻑뻑하면 홈 3.2 / 턱 1.8로 바꿔 주세요(<code>generate.py</code>의 <code>SLOT</code>, <code>GAP</code>).</li>
-      <li>컬러 아크릴은 좌우 0.3mm, 위 0.5mm 여유를 두었습니다.</li>
-      <li>실 구멍 4개는 가운데 기준 좌우 2.5mm, 깊이 7 / 12mm 위치로, 구멍 사이 간격이 가로·세로 모두 3mm인 단추 배열입니다.</li>
-      <li>윗판을 접착하면 아크릴을 다시 뺄 수 없습니다. 교체하려면 윗판만 접착하지 않고 실로 고정하세요.</li>
-      <li>빗살 가이드의 턱은 폭 2mm로 가늘어서, 커팅 후 부러지지 않게 조심히 떼어 주세요.</li>
+      <li>모든 부품이 위아래로만 꽂히고, 꼭지 구멍은 사방이 막혀 있어 앞뒤·좌우로 움직이지 않습니다. 그래서 윗판/밑판이 앞뒤로 2mm씩 나오고(문틀 턱), 빗살 가이드는 옆면에서 3mm 안쪽에 있습니다.</li>
+      <li>남는 방향은 위아래뿐인데, 실이 윗판과 밑판을 함께 감아 조입니다. 실을 풀면 언제든 분해해 컬러 아크릴을 바꿀 수 있습니다.</li>
+      <li>구멍은 꼭지와 같은 크기(0 공차)입니다. 레이저 커팅으로 0.1~0.2mm가 타서 없어지므로 대개 살짝 빡빡하거나 꼭 맞습니다. 테스트에서 헐거우면 <code>generate.py</code>의 <code>KERF</code>를 0.05~0.1로 올려 다시 만드세요.</li>
+      <li>요청대로 홈 3mm / 턱 2mm입니다. 컬러 아크릴이 두꺼워 안 들어가면 <code>SLOT</code>, <code>GAP</code>을 3.2 / 1.8로 바꾸세요.</li>
+      <li>빗살은 폭 2mm로 가늘어서 커팅 후 떼어낼 때 조심하세요. 조립되면 위아래가 구멍에 잡혀 튼튼합니다.</li>
     </ul>
   </div>
 </div></section>
