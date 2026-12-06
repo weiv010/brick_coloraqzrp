@@ -60,6 +60,12 @@ h2{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:700}
 .cmp{margin:0;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:10px}
 .cmp svg{display:block;width:100%;height:auto}.cmp figcaption{margin-top:6px;font-size:15px}.cmp b{font-size:20px}
 .dwg .cutout{stroke:#e0261b;stroke-width:1.4}.dwg .cutin{stroke:#1f4fd6;stroke-width:1.4}
+.ed svg{display:block;width:100%;max-width:420px;margin:0 auto;height:auto;touch-action:manipulation}
+#cells rect{cursor:pointer;fill:transparent;stroke:rgba(255,255,255,.55);stroke-width:.2}
+#cells rect.on{fill:#fff}
+#cells rect:focus{outline:none}#cells rect:focus-visible{stroke:#ffd400;stroke-width:.6}
+#edtxt{font-size:18px;line-height:1.1;margin:8px 0 0;text-align:center}
+button.ghost{background:transparent;color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:12px}
 .legend i{display:inline-block;width:26px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
 table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--rule);margin-top:16px;font-size:15px}
@@ -127,6 +133,20 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   <h2 style="margin-top:36px">자모 판 — 종성 겹받침 빨강</h2>
   <p class="lede">두 자음을 반씩(14.5mm) 빈 칸 없이 붙이고, 맞닿는 가운데에 2mm 칸막이를 남겼습니다. 홑받침은 위 초성과 같은 모양의 빨강 판입니다.</p>
   <div class="jgrid">{{GYEOP}}</div>
+  <h2 style="margin-top:36px">5×5 기본 가이드</h2>
+  <p class="lede">새 글자(ㅞ 등)를 직접 디자인할 때 쓰는 판입니다. 같은 가이드가 1:1 크기로 저장소 <code>guide_5x5.svg</code>에 있습니다. 아래 편집기에서 칸을 눌러 그려 보고, ⬛⬜ 그림으로 복사해 보내 주시면 커팅 파일로 만들어 드립니다.</p>
+  <div class="secs">
+    <div class="card">{{GUIDE}}</div>
+    <div class="card ed">
+      <svg id="ed" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="5x5 칸 편집기">{{EDBG}}<g id="cells"></g></svg>
+      <div class="row" style="margin-top:10px">
+        <span class="cap" id="edmsg" aria-live="polite">칸을 누르면 구멍(획)이 됩니다.</span>
+        <span><button type="button" id="edclr" class="ghost">지우기</button> <button type="button" id="edcopy">그림 복사</button></span>
+      </div>
+      <pre id="edtxt" aria-label="현재 그림"></pre>
+    </div>
+  </div>
+
   <h2 style="margin-top:36px">겹쳤을 때 앞에서 본 모습</h2>
   <p class="lede">앞에서부터 파랑(초성) · 노랑(중성) · 빨강(종성) 순서로 겹칩니다. 판이 모두 겹친 곳은 어둡고, 뚫린 획을 통해 뒤쪽 판의 색이 비칩니다.</p>
   <div class="cmps">{{COMPOSITES}}</div>
@@ -168,6 +188,26 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   </div>
 </div></section>
 <script>
+{
+  const G = {x: {{GRIDX}}, y: {{GRIDY}}, c: {{CELL}}};
+  const cells = document.getElementById('cells'), txt = document.getElementById('edtxt'), em = document.getElementById('edmsg');
+  let on = new Array(25).fill(false);
+  try { const v = JSON.parse(localStorage.getItem('jamo5x5') || 'null'); if (Array.isArray(v) && v.length === 25) on = v.map(Boolean); } catch (e) {}
+  const render = () => {
+    cells.innerHTML = on.map((v, i) => `<rect tabindex="0" data-i="${i}" class="${v ? 'on' : ''}" x="${(G.x + (i % 5) * G.c).toFixed(2)}" y="${(G.y + Math.floor(i / 5) * G.c).toFixed(2)}" width="${G.c}" height="${G.c}" aria-label="${Math.floor(i / 5) + 1}행 ${i % 5 + 1}열" aria-pressed="${v}"/>`).join('');
+    txt.textContent = [0, 1, 2, 3, 4].map(r => on.slice(r * 5, r * 5 + 5).map(v => v ? '⬛️' : '⬜️').join('')).join('\n');
+    try { localStorage.setItem('jamo5x5', JSON.stringify(on)); } catch (e) {}
+  };
+  const flip = el => { if (!el || el.dataset.i === undefined) return; on[+el.dataset.i] = !on[+el.dataset.i]; render(); cells.querySelector(`[data-i="${el.dataset.i}"]`).focus(); };
+  cells.addEventListener('click', e => flip(e.target.closest('rect')));
+  cells.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e.target.closest('rect')); } });
+  document.getElementById('edclr').addEventListener('click', () => { on.fill(false); render(); em.textContent = '지웠습니다.'; });
+  document.getElementById('edcopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(txt.textContent); em.textContent = '복사했습니다. 채팅에 붙여 보내 주세요.'; }
+    catch (e) { em.textContent = '복사가 막혔습니다. 아래 그림을 직접 선택해 복사하세요.'; }
+  });
+  render();
+}
 {
   const msg = document.getElementById('copymsg');
   const unesc = t => t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');

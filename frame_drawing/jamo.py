@@ -50,6 +50,7 @@ PIX = {
 }
 # 칸막이: 빈 칸을 두지 않고 붙인 획 사이에 남기는 세로 재료선 (몇 번째 칸 경계, 0=왼쪽 끝)
 DIV = {}   # 모음은 칸막이 없이 붙임 (겹받침만 가운데 칸막이)
+GYEOP_JOIN = {"ㄲ", "ㄶ", "ㄺ"}   # 칸막이 없이 그냥 잇는 겹받침
 # 겹받침용 좁은 자음 (3칸 폭)
 MINI = {
     "ㄱ": ["###", "..#", "..#", "..#", "..#"],
@@ -139,7 +140,10 @@ def glyph(name):
     if name in GYEOP:
         a, b = GYEOP[name]
         hw = GRID / 2
-        return clean(unary_union([consonant(a, GX0, hw, True), consonant(b, CX, hw, True)]))
+        parts = [consonant(a, GX0, hw, True), consonant(b, CX, hw, True)]
+        if name == "ㄶ":                      # ㄴ 받침획을 ㅎ 타원 밑까지 늘려 잇기
+            parts.append(box(CX - 0.5, GY0, CX + hw / 2, GY0 + CELL))
+        return clean(unary_union(parts))
     if name in ("ㅅ", "ㅈ", "ㅊ", "ㅎ"):
         return consonant(name, GX0, GRID)
     return clean(pix(PIX[name], GX0, GRID))
@@ -154,7 +158,7 @@ JUNGSEONG = [("ㅏ", "ㅏ / ㅓ", "앞뒤로 돌리면 ㅓ"), ("ㅑ", "ㅑ / ㅕ
              ("ㅡ", "ㅡ", ""), ("ㅣ", "ㅣ", ""),
              ("ㅐ", "ㅐ", ""), ("ㅒ", "ㅒ", ""), ("ㅔ", "ㅔ", ""), ("ㅖ", "ㅖ", ""),
              ("ㅘ", "ㅘ", ""), ("ㅙ", "ㅙ", ""), ("ㅚ", "ㅚ", ""), ("ㅝ", "ㅝ", ""),
-             ("ㅞ", "ㅞ", ""), ("ㅟ", "ㅟ", ""), ("ㅢ", "ㅢ", "")]
+             ("ㅟ", "ㅟ", ""), ("ㅢ", "ㅢ", "")]   # ㅞ는 직접 디자인 예정 (5x5 가이드 사용)
 GYEOPBATCHIM = [(k, k, "") for k in GYEOP]
 
 
@@ -166,7 +170,7 @@ def plate(blank_pts, name):
     """판 = 외곽 - 글자구멍. (외곽 좌표, [구멍 좌표...], 다리 여부). 떨어지는 조각이 있으면 예외."""
     blank = Polygon(blank_pts)
     g = glyph(name)
-    divs = [GX0 + k * CELL for k in DIV.get(name, [])] + ([CX] if name in GYEOP else [])
+    divs = [GX0 + k * CELL for k in DIV.get(name, [])] + ([CX] if name in GYEOP and name not in GYEOP_JOIN else [])
     if divs:
         g = g.difference(unary_union([box(x - BRIDGE / 2, GY0 - 1, x + BRIDGE / 2, GY0 + GRID + 1) for x in divs]))
     bridges = []

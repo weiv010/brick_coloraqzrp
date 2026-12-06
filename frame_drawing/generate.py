@@ -535,7 +535,69 @@ def composite(word):
             % (layers, frame, seams, word, " + ".join("ㄴ" if xf else c for c, xf in SAMPLES[word])))
 
 
+def guide_view():
+    """5x5 기본 가이드: 판 외곽 + 창 + 칸 번호 + 치수."""
+    s = Sheet(7.4)
+    ox, oy = 70, 440
+    sh = lambda pts: [(x - G_X0, y - G_Y0) for x, y in pts]
+    g0x, g0y = jamo.GX0 - G_X0, jamo.GY0 - G_Y0
+    C = jamo.CELL
+    s.P(sh(color_blank()), ox, oy, "o cutout")
+    s.P(sh(window()), ox, oy, "hid")
+    for k in range(6):
+        s.L(g0x + k * C, g0y, g0x + k * C, g0y + jamo.GRID, ox, oy, "o thin")
+        s.L(g0x, g0y + k * C, g0x + jamo.GRID, g0y + k * C, ox, oy, "o thin")
+    s.L(jamo.CX - G_X0, g0y - 2, jamo.CX - G_X0, g0y + jamo.GRID + 2, ox, oy, "ctr")
+    for k in range(5):
+        s.T(ox + (g0x + (k + .5) * C) * s.s, oy - (g0y + jamo.GRID) * s.s - 8, str(k + 1), "lbl")
+        s.T(ox + (g0x - 2.2) * s.s, oy - (g0y + jamo.GRID - (k + .5) * C) * s.s + 5, str(k + 1), "lbl")
+    w, h = G_X1 - G_X0, G_Y1 - G_Y0
+    s.dimh(0, w, 0, 50, ox, oy)
+    s.dimh(g0x, g0x + jamo.GRID, 0, 26, ox, oy)
+    s.dimh(0, g0x, h, -24, ox, oy)
+    s.dimh(g0x, g0x + C, h, -48, ox, oy)
+    s.dimv(0, h, 0, -50, ox, oy)
+    s.dimv(0, g0y, w, 26, ox, oy)
+    s.dimv(g0y, g0y + jamo.GRID, w, 52, ox, oy)
+    s.T(ox + w * s.s / 2, oy + 92, "5×5 기본 가이드 · 한 칸 5.8mm", "vt")
+    return s.svg(500, 555)
+
+
+def guide_file():
+    """1:1 인쇄/디자인용 가이드 SVG (mm). 빨강 = 외부 커팅선, 회색 = 칸(가공 안 함)."""
+    pad = 6
+    W0, H0 = G_X1 - G_X0 + 2 * pad, G_Y1 - G_Y0 + 2 * pad + 8
+    f = lambda pts: "M" + "L".join("%.3f,%.3f" % (x - G_X0 + pad, G_Y1 - y + pad + 8) for x, y in pts) + "Z"
+    C, gx, gy = jamo.CELL, jamo.GX0, jamo.GY0
+    lines = []
+    for k in range(6):
+        lines.append(f([(gx + k * C, gy), (gx + k * C, gy + jamo.GRID)])[:-1])
+        lines.append(f([(gx, gy + k * C), (gx + jamo.GRID, gy + k * C)])[:-1])
+    half = f([(jamo.CX, gy - 1.5), (jamo.CX, gy + jamo.GRID + 1.5)])[:-1]
+    svg = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<svg xmlns="http://www.w3.org/2000/svg" width="%.2fmm" height="%.2fmm" viewBox="0 0 %.3f %.3f">\n'
+           '<!-- 5x5 자모 가이드 (1:1). 빨강 = 판 외곽(외부 커팅) / 회색 = 칸 안내선(가공 안 함) / 점선 = 앞판 창. '
+           '글자 획은 칸을 채워 그리고 파랑(#0000ff)으로 바꾸면 내부 커팅. 갇혀서 떨어질 부분은 2mm 이상 다리를 남길 것. -->\n'
+           '<text x="%.1f" y="5" font-size="3.2" fill="#666" font-family="sans-serif">5x5 가이드 · 칸 5.8mm · 판 43.4 x 43.5 · 3T</text>\n'
+           '<path d="%s" fill="none" stroke="#ff0000" stroke-width="0.01"/>\n'
+           '<path d="%s" fill="none" stroke="#999" stroke-width="0.2" stroke-dasharray="1 0.7"/>\n'
+           '<path d="%s" fill="none" stroke="#bbb" stroke-width="0.15"/>\n'
+           '<path d="%s" fill="none" stroke="#ddd" stroke-width="0.15" stroke-dasharray="0.6 0.6"/>\n'
+           '</svg>\n') % (W0, H0, W0, H0, pad, f(color_blank()), f(window()), "".join(lines), half)
+    with open(os.path.join(HERE, "guide_5x5.svg"), "w", encoding="utf-8") as fh:
+        fh.write(svg)
+    return svg
+
+
+def editor_bg():
+    """편집기 배경: 판 + 창 (가이드 좌표 = 판 중심 기준 50x50)."""
+    f = lambda pts: "M" + "L".join("%.2f,%.2f" % (x, H - y) for x, y in pts) + "Z"
+    return ('<path d="%s" fill="#2f5bd3" fill-opacity=".85"/><path d="%s" fill="none" stroke="#fff" stroke-width=".3" stroke-dasharray="1 .7" opacity=".7"/>'
+            % (f(color_blank()), f(window())))
+
+
 def main():
+    guide_file()
     test = TEST
     frame_svg = cut_files(PARTS + [test], "cut_frame", "프레임: 백색 반투명 스리(무광) 아크릴 3T")
     sets = [("cut_choseong_blue", "초성 자음 - 파랑 컬러 아크릴 3T", jamo.CHOSEONG, COLORS[0]),
@@ -583,6 +645,8 @@ def main():
             .replace("{{CHO}}", jamo_cards(jamo.CHOSEONG, COLORS[0], None))
             .replace("{{JUNG}}", jamo_cards(jamo.JUNGSEONG, COLORS[1], None))
             .replace("{{GYEOP}}", jamo_cards(jamo.GYEOPBATCHIM, COLORS[2], None))
+            .replace("{{GUIDE}}", guide_view()).replace("{{EDBG}}", editor_bg())
+            .replace("{{GRIDX}}", fmt(jamo.GX0)).replace("{{GRIDY}}", fmt(H - jamo.GY0 - jamo.GRID)).replace("{{CELL}}", fmt(jamo.CELL))
             .replace("{{COMPOSITES}}", "".join(composite(w) for w in SAMPLES))
             .replace("{{CUTS}}", cuts).replace("{{TABLE}}", table))
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:
