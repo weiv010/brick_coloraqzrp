@@ -151,8 +151,8 @@ def sample(word):
 SAMPLES = {
     "한": (("ㅎ", None), ("ㅏ", None), ("ㄱ", rot180)),
     "글": (("ㄱ", None), ("ㅡ", None), ("ㄹ", None)),
-    "빛": (("ㅂ", None), ("ㅣ", None), ("ㅊ", None)),
-    "곰": (("ㄱ", None), ("ㅗ", None), ("ㅁ", None)),
+    "닭": (("ㄷ", None), ("ㅏ", None), ("ㄺ", None)),
+    "원": (("ㅇ", None), ("ㅝ", None), ("ㄱ", rot180)),
 }
 COLOR_PARTS = sample(SAMPLES["한"])
 TEST = ("T", "끼움 테스트", "XY", rect(0, 0, 30, 12),
@@ -540,7 +540,7 @@ def main():
     frame_svg = cut_files(PARTS + [test], "cut_frame", "프레임: 백색 반투명 스리(무광) 아크릴 3T")
     sets = [("cut_choseong_blue", "초성 자음 - 파랑 컬러 아크릴 3T", jamo.CHOSEONG, COLORS[0]),
             ("cut_jungseong_yellow", "중성 모음 - 노랑 컬러 아크릴 3T", jamo.JUNGSEONG, COLORS[1]),
-            ("cut_jongseong_red", "종성 자음(받침) - 빨강 컬러 아크릴 3T", jamo.CHOSEONG, COLORS[2])]
+            ("cut_jongseong_red", "종성 자음·겹받침 - 빨강 컬러 아크릴 3T", jamo.CHOSEONG + jamo.GYEOPBATCHIM, COLORS[2])]
     previews = []
     for fname, title, group, col in sets:
         parts = []
@@ -567,8 +567,8 @@ def main():
         ("F", "빗살 가이드", "13 × 50", "2", "받침 + 빗살 2개, 3/2/3/2/3 계단"),
         ("T", "끼움 테스트", "30 × 12", "1", "구멍 2.9 / 3.0 / 3.1, 먼저 잘라 끼움 확인"),
         ("초성", "파랑 자모 판", "43.4 × 43.5", "13", "ㄱ(ㄴ) ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ"),
-        ("중성", "노랑 자모 판", "43.4 × 43.5", "6", "ㅏ(ㅓ) ㅑ(ㅕ) ㅗ(ㅜ) ㅛ(ㅠ) ㅡ ㅣ"),
-        ("종성", "빨강 자모 판", "43.4 × 43.5", "13", "초성과 같은 모양, 빨강"),
+        ("중성", "노랑 자모 판", "43.4 × 43.5", "17", "ㅏ(ㅓ) ㅑ(ㅕ) ㅗ(ㅜ) ㅛ(ㅠ) ㅡ ㅣ ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ"),
+        ("종성", "빨강 자모 판", "43.4 × 43.5", "26", "초성 13 + 겹받침 ㄲ ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ ㅆ"),
     ]
     table = "".join('<tr><td class="pid">%s</td><td>%s</td><td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>' % r for r in rows)
 
@@ -582,6 +582,7 @@ def main():
             .replace("{{BLANK}}", blank_view()).replace("{{SECB}}", section_plan())
             .replace("{{CHO}}", jamo_cards(jamo.CHOSEONG, COLORS[0], None))
             .replace("{{JUNG}}", jamo_cards(jamo.JUNGSEONG, COLORS[1], None))
+            .replace("{{GYEOP}}", jamo_cards(jamo.GYEOPBATCHIM, COLORS[2], None))
             .replace("{{COMPOSITES}}", "".join(composite(w) for w in SAMPLES))
             .replace("{{CUTS}}", cuts).replace("{{TABLE}}", table))
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:

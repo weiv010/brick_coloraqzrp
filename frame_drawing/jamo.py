@@ -1,44 +1,64 @@
 """컬러 아크릴 자모 판: 5x5 칸 글자를 판에 뚫는다(스텐실).
 
 - 글자 획 = 내부 커팅(구멍). 빛이 글자 모양으로 통과한다.
-- 가운데가 떨어져 나가는 글자(ㅁ ㅂ ㅇ ㅍ ㅎ)는 가운데 세로 다리(BRIDGE mm)로 갈라 떨어지지 않게 한다.
-- 판 외곽은 위아래·좌우 대칭이라 앞뒤로 돌리거나(좌우 뒤집기) 위아래로 뒤집어 끼울 수 있다.
+- 가운데가 떨어져 나갈 글자(ㅁ ㅂ ㅇ ㅍ 등)는 갇힌 부분 가운데에 세로 다리(BRIDGE mm)를 남긴다.
+  ㅎ의 동그라미는 가운데를 일부러 떨어뜨려 꽉 찬 타원 구멍으로 만든다.
+- ㅅ ㅈ ㅊ 은 대각선 획.
+- 겹받침은 5칸 폭을 7등분해 3칸 + 1칸 띄움 + 3칸으로 두 자음을 나란히 넣는다.
+- 판 외곽은 위아래·좌우 대칭이라 앞뒤로 돌리거나 위아래로 뒤집어 끼울 수 있다.
 """
-from shapely.geometry import Polygon, Point, box
+from shapely.geometry import Polygon, LineString, Point, box
+from shapely.affinity import scale as sscale
 from shapely.ops import unary_union
 
 CELL = 5.8                 # 한 칸 (5칸 = 29mm, 창 34mm 안)
 GRID = 5 * CELL
 CX = CY = 25.0             # 판(=창) 중심
 GX0, GY0 = CX - GRID / 2, CY - GRID / 2
-BRIDGE = 2.0               # 가운데 세로 다리 폭 (2mm 이상)
+BRIDGE = 2.0               # 세로 다리 폭 (2mm 이상)
+HGAP = 1.5                 # ㅎ 가로획과 타원 사이 재료
 
-# 위 행부터. '#' = 획(구멍)
+# 위 행부터. '#' = 획(구멍). 칸 수는 행 길이로 정해진다.
 PIX = {
     "ㄱ": ["#####", "....#", "....#", "....#", "....#"],
+    "ㄴ": ["#....", "#....", "#....", "#....", "#####"],
     "ㄷ": ["#####", "#....", "#....", "#....", "#####"],
     "ㄹ": ["#####", "....#", "#####", "#....", "#####"],
     "ㅁ": ["#####", "#...#", "#...#", "#...#", "#####"],
     "ㅂ": ["#...#", "#...#", "#####", "#...#", "#####"],
-    "ㅅ": ["..#..", "..#..", ".###.", ".#.#.", "##.##"],
-    "ㅈ": ["#####", "..#..", ".###.", ".#.#.", "##.##"],
-    "ㅊ": ["..#..", "#####", "..#..", ".###.", "##.##"],
-    "ㅋ": ["#####", "....#", ".####", "....#", "....#"],
+    "ㅋ": ["#####", "....#", "#####", "....#", "....#"],
     "ㅌ": ["#####", "#....", "#####", "#....", "#####"],
     "ㅍ": ["#####", ".#.#.", ".#.#.", ".#.#.", "#####"],
+    # 모음
     "ㅏ": [".#...", ".#...", ".###.", ".#...", ".#..."],
     "ㅑ": [".#...", ".###.", ".#...", ".###.", ".#..."],
     "ㅗ": [".....", "..#..", "..#..", "#####", "....."],
     "ㅛ": [".....", ".#.#.", ".#.#.", "#####", "....."],
     "ㅡ": [".....", ".....", "#####", ".....", "....."],
     "ㅣ": ["..#..", "..#..", "..#..", "..#..", "..#.."],
+    "ㅐ": [".#..#", ".#..#", ".##.#", ".#..#", ".#..#"],
+    "ㅒ": [".#..#", ".##.#", ".#..#", ".##.#", ".#..#"],
+    "ㅔ": ["..#.#", "..#.#", ".##.#", "..#.#", "..#.#"],
+    "ㅖ": ["..#.#", ".##.#", "..#.#", ".##.#", "..#.#"],
+    "ㅘ": ["...#.", ".#.#.", ".#.##", "####.", "...#."],
+    "ㅙ": ["..#.#", "..#.#", "#.###", "###.#", "..#.#"],
+    "ㅚ": ["....#", ".#..#", ".#..#", "###.#", "....#"],
+    "ㅝ": ["....#", "###.#", ".#.##", ".#..#", "....#"],
+    "ㅞ": ["..#.#", "###.#", "###.#", "#.#.#", "#.#.#"],
+    "ㅟ": ["....#", "###.#", ".#..#", ".#..#", "....#"],
+    "ㅢ": ["....#", "....#", "....#", "###.#", "....#"],
 }
-
-
-def cell(r, c):
-    x0 = GX0 + c * CELL
-    y1 = GY0 + GRID - r * CELL
-    return box(x0, y1 - CELL, x0 + CELL, y1)
+# 겹받침용 좁은 자음 (3칸 폭)
+MINI = {
+    "ㄱ": ["###", "..#", "..#", "..#", "..#"],
+    "ㄴ": ["#..", "#..", "#..", "#..", "###"],
+    "ㄹ": ["###", "..#", "###", "#..", "###"],
+    "ㅁ": ["###", "#.#", "#.#", "#.#", "###"],
+    "ㅂ": ["#.#", "#.#", "###", "#.#", "###"],
+    "ㅌ": ["###", "#..", "###", "#..", "###"],
+}
+GYEOP = {"ㄲ": "ㄱㄱ", "ㄳ": "ㄱㅅ", "ㄵ": "ㄴㅈ", "ㄶ": "ㄴㅎ", "ㄺ": "ㄹㄱ", "ㄻ": "ㄹㅁ", "ㄼ": "ㄹㅂ",
+         "ㄽ": "ㄹㅅ", "ㄾ": "ㄹㅌ", "ㄿ": "ㄹㅍ", "ㅀ": "ㄹㅎ", "ㅄ": "ㅂㅅ", "ㅆ": "ㅅㅅ"}
 
 
 def clean(g):
@@ -46,22 +66,81 @@ def clean(g):
     return g.buffer(0.01, join_style=2).buffer(-0.01, join_style=2).simplify(0.001)
 
 
-def from_pix(rows):
-    return clean(unary_union([cell(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "#"]))
+def pix(rows, x0, w):
+    n = len(rows[0])
+    cw = w / n
+    cells = []
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                y1 = GY0 + GRID - r * CELL
+                cells.append(box(x0 + c * cw, y1 - CELL, x0 + (c + 1) * cw, y1))
+    return unary_union(cells)
 
 
-def ring(cx, cy, ro, ri):
-    return Point(cx, cy).buffer(ro, 32).difference(Point(cx, cy).buffer(ri, 32))
+def row_band(r, x0, w):
+    y1 = GY0 + GRID - r * CELL
+    return box(x0, y1 - CELL, x0 + w, y1)
+
+
+def legs(x0, w, top, sw):
+    """ㅅ 모양 대각선 두 획: 꼭대기(top) 가운데에서 아래 양 모서리로."""
+    cx = x0 + w / 2
+    out = []
+    for ex in (x0 + sw / 2, x0 + w - sw / 2):
+        dx, dy = ex - cx, GY0 - top
+        k = sw / (dx * dx + dy * dy) ** 0.5
+        ln = LineString([(cx - dx * k, top - dy * k), (ex + dx * k, GY0 + dy * k)])
+        out.append(ln.buffer(sw / 2, cap_style=2, join_style=2))
+    return unary_union(out).intersection(box(x0, GY0, x0 + w, top))
+
+
+def ellipse_hole(x0, w):
+    """ㅎ 아래 동그라미: 가운데를 떨어뜨린 꽉 찬 타원 (3~5행 전체)."""
+    top = GY0 + 3 * CELL - HGAP
+    cy, ry = (top + GY0) / 2, (top - GY0) / 2
+    return sscale(Point(x0 + w / 2, cy).buffer(1, 64), w / 2, ry)
+
+
+def consonant(name, x0, w, mini=False):
+    n = 3 if mini else 5
+    cw = w / n
+    if name in ("ㅅ", "ㅈ", "ㅊ", "ㅎ"):
+        parts = []
+        top = GY0 + GRID
+        if name in ("ㅊ", "ㅎ"):
+            parts.append(box(x0 + w / 2 - cw / 2, GY0 + 4 * CELL, x0 + w / 2 + cw / 2, GY0 + GRID))   # 꼭지
+            parts.append(row_band(1, x0, w))
+            top = GY0 + 3 * CELL
+        elif name == "ㅈ":
+            parts.append(row_band(0, x0, w))
+            top = GY0 + 4 * CELL
+        if name == "ㅎ":
+            parts.append(ellipse_hole(x0, w))
+        else:
+            # 가로획 아래면 꼭대기를 가로획 안까지 올려 이어지게
+            parts.append(legs(x0, w, top + (0 if name == "ㅅ" else CELL * 0.5), cw))
+        return clean(unary_union(parts))
+    if mini and name == "ㅍ":
+        lw = 3.0
+        parts = [row_band(0, x0, w), row_band(4, x0, w)]
+        for fx in (0.24, 0.76):
+            parts.append(box(x0 + w * fx - lw / 2, GY0 + CELL, x0 + w * fx + lw / 2, GY0 + 4 * CELL))
+        return clean(unary_union(parts))
+    return clean(pix((MINI if mini else PIX)[name], x0, w))
 
 
 def glyph(name):
     if name == "ㅇ":
-        return ring(CX, CY, GRID / 2, GRID / 2 - CELL)
-    if name == "ㅎ":
-        top = unary_union([cell(0, 2), box(GX0, GY0 + 3 * CELL, GX0 + GRID, GY0 + 4 * CELL)])
-        cy = GY0 + 1.5 * CELL
-        return clean(unary_union([top, ring(CX, cy, 1.5 * CELL + 0.4, 1.5 * CELL - CELL + 0.1)]))
-    return from_pix(PIX[name])
+        o = Point(CX, CY).buffer(GRID / 2, 64)
+        return o.difference(Point(CX, CY).buffer(GRID / 2 - CELL, 64))
+    if name in GYEOP:
+        a, b = GYEOP[name]
+        cw = GRID / 7
+        return clean(unary_union([consonant(a, GX0, 3 * cw, True), consonant(b, GX0 + 4 * cw, 3 * cw, True)]))
+    if name in ("ㅅ", "ㅈ", "ㅊ", "ㅎ"):
+        return consonant(name, GX0, GRID)
+    return clean(pix(PIX[name], GX0, GRID))
 
 
 # 판 이름, 글자, 끼우는 방법(뒤집기)
@@ -70,29 +149,31 @@ CHOSEONG = [("ㄱ", "ㄱ / ㄴ", "180° 돌리면 ㄴ"), ("ㄷ", "ㄷ", ""), ("�
             ("ㅋ", "ㅋ", ""), ("ㅌ", "ㅌ", ""), ("ㅍ", "ㅍ", ""), ("ㅎ", "ㅎ", "")]
 JUNGSEONG = [("ㅏ", "ㅏ / ㅓ", "앞뒤로 돌리면 ㅓ"), ("ㅑ", "ㅑ / ㅕ", "앞뒤로 돌리면 ㅕ"),
              ("ㅗ", "ㅗ / ㅜ", "위아래 뒤집으면 ㅜ"), ("ㅛ", "ㅛ / ㅠ", "위아래 뒤집으면 ㅠ"),
-             ("ㅡ", "ㅡ", ""), ("ㅣ", "ㅣ", "")]
+             ("ㅡ", "ㅡ", ""), ("ㅣ", "ㅣ", ""),
+             ("ㅐ", "ㅐ", ""), ("ㅒ", "ㅒ", ""), ("ㅔ", "ㅔ", ""), ("ㅖ", "ㅖ", ""),
+             ("ㅘ", "ㅘ", ""), ("ㅙ", "ㅙ", ""), ("ㅚ", "ㅚ", ""), ("ㅝ", "ㅝ", ""),
+             ("ㅞ", "ㅞ", ""), ("ㅟ", "ㅟ", ""), ("ㅢ", "ㅢ", "")]
+GYEOPBATCHIM = [(k, k, "") for k in GYEOP]
+
+
+def _polys(g):
+    return list(g.geoms) if g.geom_type in ("MultiPolygon", "GeometryCollection") else [g]
 
 
 def plate(blank_pts, name):
-    """판 = 외곽 - 글자구멍. (외곽 좌표, [구멍 좌표...], 다리 여부) 반환. 떨어지는 조각이 있으면 예외."""
+    """판 = 외곽 - 글자구멍. (외곽 좌표, [구멍 좌표...], 다리 여부). 떨어지는 조각이 있으면 예외."""
     blank = Polygon(blank_pts)
     g = glyph(name)
-    bridged = False
-    if _has_island(blank, g):
-        g = g.difference(box(CX - BRIDGE / 2, GY0 - 1, CX + BRIDGE / 2, GY0 + GRID + 1))
-        bridged = True
+    bridges = []
+    for p in _polys(g):
+        for ring in p.interiors:                       # 획에 갇힌 재료 = 떨어질 섬
+            x = Polygon(ring).centroid.x
+            bridges.append(box(x - BRIDGE / 2, p.bounds[1] - 1, x + BRIDGE / 2, p.bounds[3] + 1))
+    if bridges:
+        g = g.difference(unary_union(bridges))
     solid = blank.difference(g)
-    if solid.geom_type != "Polygon" or _has_island(blank, g):
+    if solid.geom_type != "Polygon" or any(len(p.interiors) for p in _polys(g)):
         raise ValueError("%s: 떨어지는 조각이 남음" % name)
     outer = [tuple(p) for p in list(solid.exterior.coords)[:-1]]
     holes = [[tuple(p) for p in list(h.coords)[:-1]] for h in solid.interiors]
-    return outer, holes, bridged
-
-
-def _holes(g):
-    return list(g.geoms) if g.geom_type == "MultiPolygon" else [g]
-
-
-def _has_island(blank, g):
-    """구멍(글자 획) 안쪽에 갇힌 재료가 있는지: 각 획 조각의 안쪽 고리(interior)가 있으면 섬."""
-    return any(len(p.interiors) for p in _holes(g))
+    return outer, holes, bool(bridges)
