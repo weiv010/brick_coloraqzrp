@@ -17,6 +17,18 @@ CX = CY = 25.0             # 판(=창) 중심
 GX0, GY0 = CX - GRID / 2, CY - GRID / 2
 BRIDGE = 2.0               # 세로 다리 폭 (2mm 이상)
 HGAP = 1.5                 # ㅎ 가로획과 타원 사이 재료
+MINI_LW = 3.0              # 겹받침용 좁은 ㅍ 기둥 폭
+
+
+def configure(scale, center):
+    """프레임 크기에 맞춰 칸 크기를 바꾼다 (기준: 50mm 프레임에서 칸 5.8mm). 다리 폭은 2mm 그대로."""
+    global CELL, GRID, CX, CY, GX0, GY0, HGAP, MINI_LW
+    CELL = round(5.8 * scale, 2)
+    GRID = 5 * CELL
+    CX = CY = center
+    GX0, GY0 = CX - GRID / 2, CY - GRID / 2
+    HGAP = 1.5 * scale
+    MINI_LW = 3.0 * scale
 
 # 위 행부터. '#' = 획(구멍). 칸 수는 행 길이로 정해진다.
 PIX = {
@@ -131,7 +143,7 @@ def consonant(name, x0, w, mini=False):
             parts.append(legs(x0, w, top + (0 if name == "ㅅ" else CELL * 0.5), cw))
         return clean(unary_union(parts))
     if mini and name == "ㅍ":
-        lw = 3.0
+        lw = MINI_LW
         parts = [row_band(0, x0, w), row_band(4, x0, w)]
         for fx in (0.24, 0.76):
             parts.append(box(x0 + w * fx - lw / 2, GY0 + CELL, x0 + w * fx + lw / 2, GY0 + 4 * CELL))

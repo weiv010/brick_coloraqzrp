@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>키링 슬라이드 프레임 도면</title>
+<title>빛담 — 90mm 조립 큐브 도면</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +28,7 @@ h2{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:700}
 .card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px;position:relative}
 .card svg{display:block;width:100%;height:auto}
 .cap{font-size:14px;color:var(--mute);margin:6px 2px 0}
-.sheet{display:grid;grid-template-columns:minmax(0,490fr) minmax(0,290fr);grid-template-rows:auto auto;gap:0;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;margin-top:20px}
+.sheet{display:grid;grid-template-columns:minmax(0,540fr) minmax(0,330fr);grid-template-rows:auto auto;gap:0;background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;margin-top:20px}
 .sheet>div{padding:8px;border-color:var(--rule)}
 .sheet .tb{border-left:1px solid var(--rule);font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:14px}
 .tb b{font-size:15px}
@@ -76,6 +76,13 @@ td.pid{font-weight:900;width:3em}
 .cuts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
 .cutsvg{display:block;width:100%;height:auto;background:#fff;border-radius:6px}
 .cutsvg text{font-size:3px}
+.concept{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:18px}
+.concept .card h3{margin:0 0 6px;font-size:18px}.concept .card p{margin:0;color:var(--mute);font-size:15px}
+.obang{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
+.obang div{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--paper);font-size:14px}
+.obang i{display:block;height:46px}.obang span{display:block;padding:6px 8px;line-height:1.35}.obang b{display:block;font-size:15px}
+.sms{white-space:pre-wrap;font:15px/1.65 "Noto Sans KR",sans-serif;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:16px;margin:12px 0 0;max-width:72ch}
+@media(max-width:600px){.obang{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
 button:focus-visible{outline:3px solid var(--eng);outline-offset:2px}
@@ -89,18 +96,37 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <section class="band"><div class="wrap">
-  <h1>접착제 없이 끼워 조립하는 한글 키링 프레임</h1>
-  <p class="lede">부품 6개가 모두 위에서 아래로만 꽂히고, 키링 실이 윗판과 밑판을 조여 전체를 잡아 줍니다. 안에는 5×5 칸 자모를 뚫은 컬러 아크릴 3장(초성 파랑 · 중성 노랑 · 종성 빨강)이 2mm 간격으로 들어갑니다. 아래 그림은 “한” 조합입니다.</p>
+  <h1>빛담 — 빛을 담는 한글 조립 큐브</h1>
+  <p class="lede">90mm 반투명 큐브 안에 초성·중성·종성을 담은 컬러 판 3장을 직접 끼워, 한 음절을 완성하는 창가 오브제입니다. 접착제 없이 모든 부품을 위에서 아래로 꽂고, 마지막에 생쪽매듭 꽂이를 꽂아 마무리합니다. 아래 그림은 “한”입니다.</p>
   <ul class="specs">
-    <li>외형 <b>50 × 50 × 23mm</b></li><li>접착제 <b>없음</b></li>
+    <li>외형 <b>90 × 90 × 25mm</b> (받침 45, 매듭 포함 높이 125)</li><li>접착제 <b>없음</b></li>
     <li>프레임 <b>백색 반투명 스리(무광) 아스텔 3T</b></li>
-    <li>깊이 <b>2 + 3 + 3/2/3/2/3 + 3 + 2</b></li>
-    <li>실 구멍 <b>Ø2 × 4</b></li>
+    <li>깊이 <b>2 + 3 + 3/3/3/3/3 + 3 + 2</b></li>
+    <li>꽂이 <b>생쪽매듭 · 다리 폭 3 · 네모 구멍 3×3</b></li>
     <li>자모 판 <b>초성 파랑 · 중성 노랑 · 종성 빨강 3T</b></li>
   </ul>
   <div class="hero">
-    <figure class="card" style="margin:0">{{ASSEMBLED}}<figcaption class="cap">조립 예상 모습 — 빨간 선이 실 경로 (윗판 → 아크릴 사이 → 밑판 → 다시 위로)</figcaption></figure>
-    <figure class="card" style="margin:0">{{EXPLODED}}<figcaption class="cap">분해도 — 밑판에 꽂고, 컬러 아크릴을 넣고, 윗판을 덮는 순서</figcaption></figure>
+    <figure class="card" style="margin:0">{{ASSEMBLED}}<figcaption class="cap">조립 예상 모습 — 앞쪽 틈에 생쪽매듭 꽂이, 밑판은 앞뒤로 나온 받침</figcaption></figure>
+    <figure class="card" style="margin:0">{{EXPLODED}}<figcaption class="cap">분해도 — 밑판에 꽂고, 자모 판을 넣고, 윗판을 덮고, 꽂이로 마무리</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>콘셉트 — 빛을 담다</h2>
+  <p class="lede">빛담은 “빛을 담다”입니다. 글자를 그리는 대신 판에서 덜어 내어 빈자리로 남기고, 그 빈자리로 빛이 들어옵니다.</p>
+  <div class="obang" role="list">
+    <div role="listitem"><i style="background:#2f5bd3"></i><span><b>파랑</b>초성을 담는 색</span></div>
+    <div role="listitem"><i style="background:#e8c81c"></i><span><b>노랑</b>중성을 담는 색</span></div>
+    <div role="listitem"><i style="background:#e0261b"></i><span><b>빨강</b>종성을 담는 색</span></div>
+    <div role="listitem"><i style="background:#f4f6f7;border-bottom:1px solid var(--rule)"></i><span><b>하양</b>빛 — 스리 프레임</span></div>
+    <div role="listitem"><i style="background:#1b1d1f"></i><span><b>검정</b>그림자 — 겹쳐 막힌 곳</span></div>
+  </div>
+  <div class="concept">
+    <div class="card"><h3>담는 색</h3><p>초성이 파랑인 것이 아니라, 초성을 <b>담는</b> 색이 파랑입니다. 획은 비어 있고, 그 둘레의 색이 글자를 품습니다. 오방색 중 빨강·노랑·파랑은 음절의 세 자리, 하양은 빛, 검정은 그림자입니다.</p></div>
+    <div class="card"><h3>음절의 지문</h3><p>같은 음절은 언제나 같은 무늬가 됩니다. 한눈에 읽히지 않아도 한글을 모아 쓰는 규칙(초성 + 중성 + 종성)으로 풀리는 무늬, 이름 한 글자마다 하나뿐인 지문입니다.</p></div>
+    <div class="card"><h3>직접 조립하는 선물</h3><p>내 이름, 태어날 아기나 가족의 이름, 전하고 싶은 한마디를 고른 판으로 직접 끼워 완성합니다. 한 큐브가 한 음절이라 이름이나 말은 여러 개를 나란히 둡니다. 판을 바꿔 끼우면 다른 글자가 됩니다.</p></div>
+    <div class="card"><h3>창가 오브제</h3><p>90mm 큐브는 창가나 선반에 두는 크기입니다. 햇빛이 스리 프레임에 퍼지고 뚫린 획으로 색이 겹쳐 비치며, 앞뒤로 나온 밑판 받침이 넘어지지 않게 잡아 줍니다.</p></div>
+    <div class="card"><h3>매듭짓다</h3><p>마지막 부품은 전통 매듭 모양(생쪽매듭)의 꽂이입니다. 포크처럼 생긴 두 다리를 윗판에서 밑판까지 꽂으면 조립이 끝납니다. 말 그대로 “매듭을 짓는” 순간입니다.</p></div>
   </div>
 </div></section>
 
@@ -109,17 +135,28 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   <p class="lede">윗면도는 앞면도 위에, 옆면도(오른쪽)는 앞면도 오른쪽에 놓았습니다.</p>
   <div class="sheet">
     <div>{{TOP}}</div>
-    <div class="tb"><b>키링 슬라이드 프레임 (무접착)</b><span>재질: 백색 반투명 스리 아스텔 3T</span><span>컬러: 3T 컬러 아크릴 × 3</span><span>단위: mm · 척도 없음</span><span>투상: 제3각법</span></div>
+    <div class="tb"><b>빛담 조립 큐브 90 (무접착)</b><span>재질: 백색 반투명 스리 아스텔 3T</span><span>컬러: 3T 컬러 아크릴 × 3</span><span>단위: mm · 척도 없음</span><span>투상: 제3각법</span></div>
     <div class="fr">{{FRONT}}</div>
     <div class="sd">{{SIDE}}</div>
   </div>
-  <div class="legend"><span><i style="color:var(--ink)"></i>외형선</span><span><i style="color:var(--mute);border-top-style:dashed"></i>숨은선 (컬러 아크릴)</span><span><i style="color:var(--ink)"></i>꼭지 끝은 윗면·밑면에 네모로 보임</span></div>
+  <div class="legend"><span><i style="color:var(--ink)"></i>외형선</span><span><i style="color:var(--mute);border-top-style:dashed"></i>숨은선 (컬러 아크릴)</span><span><i style="color:var(--ink)"></i>꼭지 끝은 윗면·밑면에 네모로 보임</span><span><i style="color:#9fb0b8;border-top-width:6px"></i>회색 = 빗살 가이드 · 꽂이</span></div>
 
   <h2 style="margin-top:40px">홈 구조와 자모 판 상세</h2>
-  <p class="lede">옆면이 열려 있어 3mm 안쪽의 빗살 가이드(F)가 3/2/3/2/3 계단으로 보입니다. 자모 판은 네 모서리를 3 × 5.05mm씩 따내 상하·좌우 대칭이라, 앞뒤로 돌리거나 위아래로 뒤집어 끼워도 같은 자리에 들어갑니다. 5×5 칸(29mm)은 창(34mm) 안에 모두 보입니다.</p>
+  <p class="lede">옆면이 열려 있어 3mm 안쪽의 빗살 가이드(F)가 3/3/3/3/3 계단으로 보입니다. 자모 판은 네 모서리를 따내 상하·좌우 대칭이라, 앞뒤로 돌리거나 위아래로 뒤집어 끼워도 같은 자리에 들어갑니다. 5×5 칸(한 칸 10.44mm, 52.2mm)은 창(61.2mm) 안에 모두 보입니다.</p>
   <div class="secs">
     <div class="card">{{BLANK}}</div>
     <div class="card">{{SECB}}</div>
+  </div>
+  <h2 style="margin-top:40px">생쪽매듭 꽂이</h2>
+  <p class="lede">앞을 바라보고 앞쪽 틈(z 8~11)에 꽂힙니다. 폭 3mm 다리 2개가 윗판 네모 구멍 → 틈 → 밑판 네모 구멍까지 내려가고, 가로대가 윗판 위에 걸칩니다. 다리는 앞판 테두리(창 밖) 뒤에 있어 앞에서는 보이지 않습니다.</p>
+  <div class="secs">
+    <div class="card">{{FORK}}</div>
+    <div class="card" style="align-self:start"><ul style="margin:0;padding-left:1.2em">
+      <li>매듭: 좌·우·위 고리 3개 + 가운데 마름모, 고리 살 3mm</li>
+      <li>다리 끝은 밑판 아랫면과 같은 높이 (밑판 구멍을 끝까지 통과)</li>
+      <li>네모 구멍 3 × 3 = 다리와 0 공차. 테스트 조각에서 빡빡하면 꽂이만 다리 폭을 2.9로</li>
+      <li>매듭을 잡고 큐브 전체를 들지 마세요 (꽂이는 무게로 얹혀 있음)</li>
+    </ul></div>
   </div>
 </div></section>
 
@@ -131,14 +168,14 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   <p class="lede">뒤집으면 바뀌는 모음은 한 장씩만: ㅏ는 앞뒤로 돌리면 ㅓ, ㅑ는 ㅕ, ㅗ는 위아래로 뒤집으면 ㅜ, ㅛ는 ㅠ. 이중모음 11개는 뒤집어서 다른 글자가 되지 않아 각각 한 장입니다. 이중모음은 빈 칸이나 칸막이 없이 획을 붙였습니다(ㅔ ㅖ 제외).</p>
   <div class="jgrid">{{JUNG}}</div>
   <h2 style="margin-top:36px">자모 판 — 종성 겹받침 빨강</h2>
-  <p class="lede">두 자음을 반씩(14.5mm) 빈 칸 없이 붙이고, 맞닿는 가운데에 2mm 칸막이를 남겼습니다. 홑받침은 위 초성과 같은 모양의 빨강 판입니다.</p>
+  <p class="lede">두 자음을 반씩(26.1mm) 빈 칸 없이 붙이고, 맞닿는 가운데에 2mm 칸막이를 남겼습니다. 홑받침은 위 초성과 같은 모양의 빨강 판입니다.</p>
   <div class="jgrid">{{GYEOP}}</div>
   <h2 style="margin-top:36px">5×5 기본 가이드</h2>
   <p class="lede">새 글자(ㅞ 등)를 직접 디자인할 때 쓰는 판입니다. 같은 가이드가 1:1 크기로 저장소 <code>guide_5x5.svg</code>에 있습니다. 아래 편집기에서 칸을 눌러 그려 보고, ⬛⬜ 그림으로 복사해 보내 주시면 커팅 파일로 만들어 드립니다.</p>
   <div class="secs">
     <div class="card">{{GUIDE}}</div>
     <div class="card ed">
-      <svg id="ed" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="5x5 칸 편집기">{{EDBG}}<g id="cells"></g></svg>
+      <svg id="ed" viewBox="0 0 {{W}} {{W}}" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="5x5 칸 편집기">{{EDBG}}<g id="cells"></g></svg>
       <div class="row" style="margin-top:10px">
         <span class="cap" id="edmsg" aria-live="polite">칸을 누르면 구멍(획)이 됩니다.</span>
         <span><button type="button" id="edclr" class="ghost">지우기</button> <button type="button" id="edcopy">그림 복사</button></span>
@@ -158,32 +195,41 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   </table>
 
   <h2 style="margin-top:40px">레이저 커팅 파일</h2>
-  <p class="lede">모든 판은 3T입니다. <b style="color:#e0261b">빨강 = 외부 커팅</b>, <b style="color:#1f4fd6">파랑 = 내부 커팅</b>(선 굵기 0.01). 내부를 먼저, 외부를 나중에 자르면 됩니다. 회색 글자는 부품 이름이라 가공 전에 지워 주세요. 같은 파일이 저장소에 SVG와 DXF(레이어 OUTER / INNER)로 있습니다.</p>
+  <p class="lede">모든 판은 3T입니다. <b style="color:#e0261b">빨강 = 외부 커팅</b>, <b style="color:#1f4fd6">파랑 = 내부 커팅</b>(선 굵기 0.01, 1:1 mm). 내부를 먼저, 외부를 나중에 자르면 됩니다. 글자나 표시가 없는 깨끗한 파일이라 그대로 넘기면 됩니다. 같은 파일이 저장소에 SVG와 DXF(레이어 OUTER / INNER)로 있습니다.</p>
+  <table class="stack">
+    <thead><tr><th>파일</th><th style="text-align:right">부품</th><th style="text-align:right">배치 크기 (mm)</th><th style="text-align:right">외부 커팅</th><th style="text-align:right">내부 커팅</th></tr></thead>
+    <tbody>{{STATS}}</tbody>
+  </table>
   <div class="cuts">{{CUTS}}</div>
   <p class="cap" id="copymsg" aria-live="polite"></p>
+
+  <h2 style="margin-top:40px">업체 견적 문의 문자</h2>
+  <p class="lede">원판 구매와 커팅을 한 곳에 맡기고, 부품마다 1개씩 자르는 시제품 1세트 기준입니다. 가격은 넣지 않았습니다.</p>
+  <pre class="sms" id="smstxt">{{SMS}}</pre>
+  <p class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" id="smscopy">문자 복사</button><span class="cap" id="smsmsg" aria-live="polite"></span></p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap notes">
   <div>
     <h2>조립 순서 (접착제 없음)</h2>
     <ol>
-      <li>밑판(C)을 놓습니다.</li>
-      <li>앞판(A)과 뒷판(B)의 아래 꼭지를 밑판 구멍에 꽂아 세웁니다. 밑판 앞뒤 2mm 턱이 꼭지를 막아 앞뒤로 넘어가지 않습니다.</li>
+      <li>밑판(C, 받침)을 놓습니다. 앞뒤로 10mm씩 더 나온 쪽이 앞·뒤입니다.</li>
+      <li>앞판(A)과 뒷판(B)의 아래 꼭지를 밑판 구멍에 꽂아 세웁니다.</li>
       <li>빗살 가이드(F) 2개의 아래 꼭지를 밑판 양쪽 구멍에 꽂습니다(앞판과 뒷판 사이).</li>
-      <li>컬러 아크릴 3장을 위에서 각 홈으로 밀어 넣습니다. 따낸 아래 모서리가 빗살 받침 위에 걸칩니다.</li>
+      <li>고른 자모 판 3장을 앞에서부터 파랑 · 노랑 · 빨강 순서로 위에서 각 홈에 밀어 넣습니다. 따낸 아래 모서리가 빗살 받침 위에 걸칩니다. ㅓ ㅕ는 앞뒤로, ㅜ ㅠ는 위아래로, ㄴ은 180° 돌려 끼웁니다.</li>
       <li>윗판(D)을 덮습니다. 앞·뒷판 위 꼭지와 빗살 끝 4개가 윗판 구멍에 끼워집니다.</li>
-      <li>실 꿰기: 윗판 구멍 → 앞쪽 틈으로 내려가 밑판 구멍 → 밑판 아래로 옆 구멍 → 다시 올라와 윗판 → 뒤쪽 틈도 같은 방법으로 → 윗판 위에서 두 끝을 묶어 고리로. 매달면 실이 밑판을 끌어올려 전체가 조여집니다.</li>
+      <li>생쪽매듭 꽂이(K)를 매듭이 앞을 보게 들고, 두 다리를 윗판 앞쪽 네모 구멍 2개에 넣어 밑판 구멍까지 끝까지 내립니다. 가로대가 윗판에 닿으면 완성입니다.</li>
     </ol>
   </div>
   <div>
     <h2>왜 빠지지 않나</h2>
     <ul>
-      <li>모든 부품이 위아래로만 꽂히고, 꼭지 구멍은 사방이 막혀 있어 앞뒤·좌우로 움직이지 않습니다. 그래서 윗판/밑판이 앞뒤로 2mm씩 나오고(문틀 턱), 빗살 가이드는 옆면에서 3mm 안쪽에 있습니다.</li>
-      <li>남는 방향은 위아래뿐인데, 실이 윗판과 밑판을 함께 감아 조입니다. 실을 풀면 언제든 분해해 컬러 아크릴을 바꿀 수 있습니다.</li>
-      <li>구멍은 꼭지와 같은 크기(0 공차)입니다. 레이저 커팅으로 0.1~0.2mm가 타서 없어지므로 대개 살짝 빡빡하거나 꼭 맞습니다. 테스트에서 헐거우면 <code>generate.py</code>의 <code>KERF</code>를 0.05~0.1로 올려 다시 만드세요.</li>
-      <li>요청대로 홈 3mm / 턱 2mm입니다. 컬러 아크릴이 두꺼워 안 들어가면 <code>SLOT</code>, <code>GAP</code>을 3.2 / 1.8로 바꾸세요.</li>
-      <li>프레임(백색 스리 아스텔)과 컬러 아크릴 모두 3T로 자릅니다. 홈·꼭지·구멍이 전부 3mm 기준이라 두께가 다르면 끼워지지 않습니다. 스리(무광) 면은 바깥쪽으로 두면 깔끔합니다.</li>
-      <li>빗살은 폭 2mm로 가늘어서 커팅 후 떼어낼 때 조심하세요. 조립되면 위아래가 구멍에 잡혀 튼튼합니다.</li>
+      <li>모든 부품이 위아래로만 꽂히고, 꼭지 구멍은 사방이 막혀 있어 앞뒤·좌우로 움직이지 않습니다. 그래서 윗판은 앞뒤로 2mm씩 나오고(문틀 턱), 빗살 가이드는 옆면에서 3mm 안쪽에 있습니다.</li>
+      <li>꽂이의 두 다리가 윗판과 밑판을 한 번에 꿰어 위아래를 묶습니다. 꽂이를 뽑고 윗판을 열면 언제든 판을 바꿔 다른 글자로 만들 수 있습니다.</li>
+      <li>구멍은 꼭지와 같은 크기(0 공차)입니다. 레이저로 0.1~0.2mm가 타서 없어지므로 대개 꼭 맞습니다. 테스트 조각에서 헐거우면 <code>generate.py</code>의 <code>KERF</code>를 0.05~0.1로 올려 다시 만드세요.</li>
+      <li>홈 3mm / 틈 3mm입니다. 컬러 아크릴 실제 두께가 3mm보다 두꺼우면 <code>SLOT</code>을 3.2로 바꾸세요(틈은 꽂이가 들어가므로 3 유지).</li>
+      <li>프레임(백색 스리 아스텔)과 컬러 아크릴 모두 3T로 자릅니다. 스리(무광) 면은 바깥쪽으로 두면 빛이 고르게 퍼집니다.</li>
+      <li>꽂이 매듭 고리와 빗살은 살이 3mm라 커팅 후 떼어낼 때 조심하세요.</li>
     </ul>
   </div>
 </div></section>
@@ -208,6 +254,11 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   });
   render();
 }
+document.getElementById('smscopy').addEventListener('click', async () => {
+  const m = document.getElementById('smsmsg');
+  try { await navigator.clipboard.writeText(document.getElementById('smstxt').textContent); m.textContent = '복사했습니다.'; }
+  catch (e) { m.textContent = '복사가 막혔습니다. 글을 직접 선택해 복사하세요.'; }
+});
 {
   const msg = document.getElementById('copymsg');
   const unesc = t => t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');

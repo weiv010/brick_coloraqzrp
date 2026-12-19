@@ -1,46 +1,54 @@
-"""한글 겹침 키링용 슬라이드 프레임 (무접착 끼움식) - 도면/커팅 파일 생성기.
+"""빛담 — 자모 판 3장을 담는 무접착 조립 큐브 (90mm) : 도면/커팅 파일 생성기.
 
-python3 generate.py  ->  index.html, cut_frame.svg/.dxf, cut_color.svg/.dxf
+python3 generate.py  ->  index.html, cut_*.svg/.dxf, guide_5x5.svg
 
-좌표계 (mm): X = 가로(오른쪽 +), Y = 세로(위 +), Z = 깊이(윗판 앞 모서리 0 -> 뒤 +)
+좌표계 (mm): X = 가로(오른쪽 +), Y = 세로(위 +), Z = 깊이(앞판 앞 2mm 턱 끝 0 -> 뒤 +)
 
 접착제 없이 고정되는 원리
   * 모든 부품이 위아래(Y) 방향으로만 꽂힌다: 밑판(C) 구멍에 꽂고, 윗판(D) 구멍으로 덮는다.
-  * 윗판/밑판은 앞판·뒷판보다 2mm 앞뒤로 나와(턱) 꼭지 구멍이 사방으로 막혀 있다 -> 앞뒤로 빠지지 않음.
+  * 윗판은 앞판·뒷판보다 2mm 앞뒤로 나와(턱) 꼭지 구멍이 사방으로 막혀 있다 -> 앞뒤로 빠지지 않음.
+    밑판은 앞뒤로 10mm 더 나와 넘어짐 방지 받침이 된다.
   * 빗살 가이드(F)는 옆면에서 3mm 안쪽에 있어 구멍이 사방으로 막혀 있다 -> 옆으로 빠지지 않음.
-  * 위아래로 벌어지는 것만 남는데, 실이 윗판 -> 아크릴 사이 틈 -> 밑판을 돌아 다시 올라오므로
-    매달면 실이 밑판을 끌어올려 전체를 조인다.
+  * 마지막으로 생쪽매듭 꽂이(K)를 앞쪽 틈에 꽂는다: 다리 2개가 윗판 -> 틈 -> 밑판 네모 구멍을 꿰어
+    윗판과 밑판을 한 줄로 묶는다 (포크처럼).
 """
 import math
 import os
 import numpy as np
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
 import jamo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ------------------------------------------------------------------ 치수
 T = 3.0                  # 3T
-W = H = 50.0             # 앞면 50 x 50 (고정)
-LIP = 2.0                # 윗판/밑판 앞뒤 턱
-SLOT, GAP = 3.0, 2.0     # 3/2/3/2/3
+W = H = 90.0             # 앞면 90 x 90
+SC = W / 50.0            # 50mm 시안 대비 배율 (1.8)
+LIP = 2.0                # 윗판 앞뒤 턱
+SLOT, GAP = 3.0, 3.0     # 3/3/3/3/3
 ZA = LIP                                   # 앞판 z 2..5
-Z_SLOTS = [ZA + T + i * (SLOT + GAP) for i in range(3)]      # 5, 10, 15
-Z_GAPS = [z + SLOT for z in Z_SLOTS[:2]]                      # 8, 13
-ZB = Z_SLOTS[2] + SLOT                     # 뒷판 z 18..21
-D = ZB + T + LIP                           # 23 전체 깊이
-FX = [T, W - 2 * T]                        # 빗살 가이드 x 3..6 / 44..47 (옆면에서 3mm 안쪽)
-BASE = 5.0                                 # 빗살 받침 높이 (y 3..8)
-TABS_X = [(9, 17), (33, 41)]               # 앞/뒷판 위아래 꼭지
-WIN, TAB = 8.0, 2.5                        # 창 34 x 34, 모서리 사각 돌기
-HOLE_D = 2.0
-HOLE_X = [W / 2 - 2.5, W / 2 + 2.5]        # 22.5, 27.5 (구멍 사이 3mm)
-HOLE_Z = [g + GAP / 2 for g in Z_GAPS]     # 9, 14
+Z_SLOTS = [ZA + T + i * (SLOT + GAP) for i in range(3)]      # 5, 11, 17
+Z_GAPS = [z + SLOT for z in Z_SLOTS[:2]]                      # 8, 14
+ZB = Z_SLOTS[2] + SLOT                     # 뒷판 z 20..23
+D = ZB + T + LIP                           # 25 전체 깊이
+BASE_EXT = 10.0                            # 밑판 앞뒤로 더 나온 받침 (넘어짐 방지)
+FX = [T, W - 2 * T]                        # 빗살 가이드 x 3..6 / 84..87 (옆면에서 3mm 안쪽)
+BASE = 8.0                                 # 빗살 받침 높이 (y 3..11)
+TABS_X = [(16, 31), (59, 74)]              # 앞/뒷판 위아래 꼭지
+WIN, TAB = 8.0 * SC, 2.5 * SC              # 창 61.2 x 61.2, 모서리 사각 돌기 4.5
+PRONG = 3.0                                # 꽂이 다리 폭
+PRONG_X = [9.0, W - 9.0 - PRONG]           # 9..12 / 78..81 (앞판 테두리 뒤에 숨음)
+FORK_Z = Z_GAPS[0]                         # 앞쪽 틈 z 8..11
+BAR = 5.0                                  # 꽂이 위 가로대 높이 (y 90..95)
 CLR = 0.3
 KERF = 0.0   # 끼움이 헐거우면 0.05~0.1 : 꼭지는 커지고 구멍은 작아짐
 
-G_X0, G_X1 = T + CLR, W - T - CLR          # 3.3 .. 46.7  (43.4)
-G_Y0, G_Y1 = T + 0.25, H - T - 0.25        # 3.25 .. 46.75 (43.5, 위아래 대칭)
-NOTCH_X, NOTCH_Y = FX[0] + T + CLR, T + BASE + CLR   # 6.3, 8.3  (위 모서리도 같은 크기로 따냄)
+G_X0, G_X1 = T + CLR, W - T - CLR          # 3.3 .. 86.7  (83.4)
+G_Y0, G_Y1 = T + 0.25, H - T - 0.25        # 3.25 .. 86.75 (83.5, 위아래 대칭)
+NOTCH_X, NOTCH_Y = FX[0] + T + CLR, T + BASE + CLR   # 6.3, 11.3  (위 모서리도 같은 크기로 따냄)
+
+jamo.configure(SC, W / 2)
 
 
 def rect(x0, y0, x1, y1):
@@ -96,8 +104,48 @@ def cap_holes(top):
                 hs.append(hole(fx, g, fx + T, g + GAP))
         else:
             hs.append(hole(fx, Z_SLOTS[1], fx + T, Z_SLOTS[1] + SLOT))
-    hs += [circle(x, z, HOLE_D / 2) for z in HOLE_Z for x in HOLE_X]
+    for px in PRONG_X:                                       # 꽂이 다리 네모 구멍 3 x 3
+        hs.append(hole(px, FORK_Z, px + PRONG, FORK_Z + GAP))
     return hs
+
+
+KNOT_C = (W / 2, H + BAR + 12.0)   # 생쪽매듭 가운데
+
+
+def knot_geom():
+    """생쪽매듭: 가운데 마름모(매듭) + 좌·우·위 고리 3개 + 아래 목. 고리 살 3mm."""
+    cx, cy = KNOT_C
+    r_dia, ro, ri = 8.0, 6.0, 3.0
+    dia = Polygon([(cx, cy - r_dia), (cx + r_dia, cy), (cx, cy + r_dia), (cx - r_dia, cy)])
+    loops = []
+    for dx, dy in ((-1, 0), (1, 0), (0, 1)):
+        c = (cx + dx * (r_dia + 3), cy + dy * (r_dia + 3))
+        loops.append(Point(c).buffer(ro, 64))
+    neck = box(cx - 3, H + BAR - 1, cx + 3, cy - r_dia + 2)
+    g = unary_union([dia, neck] + loops).buffer(1.0, join_style=1).buffer(-1.0, join_style=1)
+    inner = [Point(cx + dx * (r_dia + 3), cy + dy * (r_dia + 3)).buffer(ri, 48) for dx, dy in ((-1, 0), (1, 0), (0, 1))]
+    s3 = 3.0
+    inner.append(Polygon([(cx, cy - s3), (cx + s3, cy), (cx, cy + s3), (cx - s3, cy)]))
+    return g, unary_union(inner)
+
+
+def fork():
+    """생쪽매듭 꽂이 (XY 평면, 앞쪽 틈에 앞을 보고 꽂힘): 다리 2개 y 0..90 + 가로대 + 매듭."""
+    k = KERF
+    legs = [box(px - k, 0, px + PRONG + k, H + 0.5) for px in PRONG_X]
+    bar = box(PRONG_X[0] - k, H, PRONG_X[1] + PRONG + k, H + BAR)
+    kg, kh = knot_geom()
+    g = unary_union(legs + [bar, kg])
+    # 다리와 가로대가 만나는 안쪽 모서리만 둥글게 (R1)
+    g = g.buffer(1.0, join_style=1).buffer(-1.0, join_style=1)
+    g = g.intersection(box(-1, 0, W + 1, 999)).difference(kh).simplify(0.02)
+    outer = [tuple(p) for p in list(g.exterior.coords)[:-1]]
+    holes = [[tuple(p) for p in list(h.coords)[:-1]] for h in g.interiors]
+    return outer, holes
+
+
+FORK_OUT, FORK_HOLES = fork()
+KNOT_TOP = max(y for _x, y in FORK_OUT)
 
 
 def color_blank():
@@ -116,10 +164,11 @@ COLORS = ["#2f5bd3", "#c6d43c", "#ff6a2a"]
 PARTS = [
     ("A", "앞판", "XY", plate_ab(), [window()], ZA, 1, WHITE),
     ("B", "뒷판", "XY", plate_ab(), [window()], ZB, 1, WHITE),
-    ("C", "밑판", "XZ", rect(0, 0, W, D), cap_holes(False), 0, 1, WHITE),
+    ("C", "밑판 (받침)", "XZ", rect(0, -BASE_EXT, W, D + BASE_EXT), cap_holes(False), 0, 1, WHITE),
     ("D", "윗판", "XZ", rect(0, 0, W, D), cap_holes(True), H - T, 1, WHITE),
     ("F", "빗살 가이드 좌", "YZ", comb(), [], FX[0], 1, WHITE),
     ("F", "빗살 가이드 우", "YZ", comb(), [], FX[1], 1, WHITE),
+    ("K", "생쪽매듭 꽂이", "XY", FORK_OUT, FORK_HOLES, FORK_Z, 1, WHITE),
 ]
 COLOR_NAMES = ["초성 (파랑)", "중성 (노랑)", "종성 (빨강)"]
 
@@ -157,15 +206,6 @@ SAMPLES = {
 COLOR_PARTS = sample(SAMPLES["한"])
 TEST = ("T", "끼움 테스트", "XY", rect(0, 0, 30, 12),
         [rect(3 + i * 9, 3, 3 + i * 9 + 6, 3 + w) for i, w in enumerate((2.9, 3.0, 3.1))], 0, 1, WHITE)
-LABEL = {"빗살 가이드 좌": "(좌)", "빗살 가이드 우": "(우)", "끼움 테스트": "끼움 테스트 2.9/3.0/3.1"}
-
-# 실 경로: 윗판 위 -> 아래로 -> 밑판 밑 -> 옆 구멍으로 올라옴 (틈마다 한 번씩)
-_x1, _x2 = HOLE_X
-_z1, _z2 = HOLE_Z
-THREAD = [(_x1, H + 9, _z1), (_x1, H, _z1), (_x1, 0, _z1), (_x1, -0.6, _z1), (_x2, -0.6, _z1), (_x2, 0, _z1),
-          (_x2, H, _z1), (_x2, H + 0.6, _z1), (_x2, H + 0.6, _z2), (_x2, H, _z2), (_x2, 0, _z2), (_x2, -0.6, _z2),
-          (_x1, -0.6, _z2), (_x1, 0, _z2), (_x1, H, _z2), (_x1, H + 9, _z2)]
-
 
 def to3d(plane, a, b, n):
     if plane == "XY":
@@ -305,16 +345,23 @@ def layout(parts, gap=4.0, sheet_w=200.0):
         a0, b0 = min(q[0] for q in pts), min(q[1] for q in pts)
         w, h = max(q[0] for q in pts) - a0, max(q[1] for q in pts) - b0
         if x + w + gap > sheet_w:
-            x, y, rowh = gap, y + rowh + gap + 6, 0
+            x, y, rowh = gap, y + rowh + gap, 0
         placed.append((p, x - a0, y - b0, w, h, x, y))
         x += w + gap
         rowh = max(rowh, h)
     return placed, y + rowh + gap
 
 
+CUT_STATS = {}
+
+
 def cut_files(parts, fname, title, engrave=True, sw=200):
     placed, total_h = layout(parts, sheet_w=sw)
-    total_h += 6
+    sheet_w = max(x + w for _p, _dx, _dy, w, _h, x, _y in placed) + 4
+    peri = lambda lp: sum(math.dist(lp[i], lp[(i + 1) % len(lp)]) for i in range(len(lp)))
+    CUT_STATS[fname] = dict(n=len(parts), w=sheet_w, h=total_h,
+                            outer=sum(peri(p[3]) for p in parts) / 1000, inner=sum(peri(h) for p in parts for h in p[4]) / 1000,
+                            holes=sum(len(p[4]) for p in parts))
     els, dxf = [], []
     for p, dx, dy, w, h, x, y in placed:
         pid, name, plane, outline, holes, *_ = p
@@ -328,12 +375,10 @@ def cut_files(parts, fname, title, engrave=True, sw=200):
                 els.append('<path d="M%.3f,%.3fL%.3f,%.3f" fill="none" stroke="#0000ff" stroke-width="0.01"/>'
                            % (a1 + dx, total_h - (b1 + dy), a2 + dx, total_h - (b2 + dy)))
                 dxf.append(("ENGRAVE", [(a1 + dx, b1 + dy), (a2 + dx, b2 + dy)]))
-        els.append('<text x="%.2f" y="%.2f" font-size="3" fill="#999" font-family="sans-serif">%s %s</text>'
-                   % (x, total_h - (y + h) - 1.2, pid, LABEL.get(name, "")))
     svg = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-           '<svg xmlns="http://www.w3.org/2000/svg" width="%dmm" height="%.1fmm" viewBox="0 0 %d %.3f">\n'
-           '<!-- %s | 빨강 = 외부 커팅 / 파랑 = 내부 커팅 (선 0.01) / 회색 글자 = 참고용, 가공 전 삭제 -->\n%s\n</svg>\n'
-           % (sw, total_h, sw, total_h, title, "\n".join(els)))
+           '<svg xmlns="http://www.w3.org/2000/svg" width="%.1fmm" height="%.1fmm" viewBox="0 0 %.3f %.3f">\n'
+           '<!-- %s | 빨강 = 외부 커팅 / 파랑 = 내부 커팅 (선 0.01, 단위 mm) -->\n%s\n</svg>\n'
+           % (sheet_w, total_h, sheet_w, total_h, title, "\n".join(els)))
     with open(os.path.join(HERE, fname + ".svg"), "w", encoding="utf-8") as f:
         f.write(svg)
     write_dxf(os.path.join(HERE, fname + ".dxf"), dxf)
@@ -364,89 +409,104 @@ def flat_preview(svg):
 
 
 
-CHAIN = [0, ZA, Z_SLOTS[0], Z_GAPS[0], Z_SLOTS[1], Z_GAPS[1], Z_SLOTS[2], ZB, ZB + T, D]   # 2/3/3/2/3/2/3/3/2
+CHAIN = [0, ZA, Z_SLOTS[0], Z_GAPS[0], Z_SLOTS[1], Z_GAPS[1], Z_SLOTS[2], ZB, ZB + T, D]   # 2/3/3/3/3/3/3/3/2
+PX = 350.0 / W          # 화면 px / mm (도면 크기는 50mm 시안과 같게)
+FORK_POLY = Polygon(FORK_OUT, FORK_HOLES)
+
+
+def _rings(g):
+    out = []
+    for p in (list(g.geoms) if hasattr(g, "geoms") else [g]):
+        if p.is_empty:
+            continue
+        out.append([tuple(q) for q in list(p.exterior.coords)[:-1]])
+        out += [[tuple(q) for q in list(h.coords)[:-1]] for h in p.interiors]
+    return out
 
 
 def front_view():
-    s = Sheet(7)
-    ox, oy = 70, 430
+    s = Sheet(PX)
+    ox, oy = 104, 540
     s.P(color_blank(), ox, oy, "hid")
     s.P(window(), ox, oy, "glass")
     for x0, x1 in TABS_X:
         s.R(x0, 0, x1, T, ox, oy, "hid")
         s.R(x0, H - T, x1, H, ox, oy, "hid")
+    for px in PRONG_X:
+        s.R(px, 0, px + PRONG, H, ox, oy, "hid")
     s.R(0, 0, W, H, ox, oy)
     s.L(0, T, W, T, ox, oy, "o thin")
     s.L(0, H - T, W, H - T, ox, oy, "o thin")
     s.P(window(), ox, oy)
-    for a, b in ENGRAVE:
-        s.L(a[0], a[1], b[0], b[1], ox, oy, "eng")
-    s.dimh(0, W, 0, 58, ox, oy)
+    for r in _rings(FORK_POLY.intersection(box(-1, H, W + 1, 999))):
+        s.P(r, ox, oy, "o comb")
+    kx0 = min(x for x, y in FORK_OUT if y > H + BAR + 1)
+    kx1 = max(x for x, y in FORK_OUT if y > H + BAR + 1)
+    s.dimh(kx0, kx1, KNOT_TOP, -18, ox, oy)
     s.dimh(WIN, W - WIN, 0, 30, ox, oy)
-    s.dimh(0, WIN, H, -26, ox, oy)
-    s.dimh(0, T, H, -52, ox, oy)
-    s.dimh(W - WIN - TAB, W - WIN, H, -26, ox, oy, tpos=W - WIN - TAB - 3)
-    s.dimv(0, H, 0, -54, ox, oy)
+    s.dimh(0, W, 0, 58, ox, oy)
+    s.chain_h([0, PRONG_X[0], PRONG_X[0] + PRONG], 0, 86, ox, oy)
+    s.chain_h([PRONG_X[1], PRONG_X[1] + PRONG, W], 0, 86, ox, oy)
     s.dimv(WIN, H - WIN, 0, -28, ox, oy)
-    s.dimv(H - T, H, W, 26, ox, oy)
+    s.dimv(0, H, 0, -54, ox, oy)
+    s.dimv(0, KNOT_TOP, 0, -80, ox, oy)
     s.dimv(0, T, W, 26, ox, oy)
-    s.T(ox + W * s.s / 2, oy + 96, "앞면도 FRONT (뒷면 동일)", "vt")
-    return s.svg(490, 545)
+    s.dimv(H - T, H, W, 26, ox, oy)
+    s.dimv(0, WIN, W, 52, ox, oy)
+    s.dimv(H, H + BAR, PRONG_X[1] + PRONG, 22, ox, oy)
+    s.T(ox + W * s.s / 2, oy + 126, "앞면도 FRONT (뒷면 동일, 점선 = 숨은 꽂이 다리·자모 판)", "vt")
+    return s.svg(540, 680)
 
 
 def top_view():
-    s = Sheet(7)
-    ox, oy = 70, 236
+    s = Sheet(PX)
+    ox, oy = 104, 230
     # 위에서 본 모습: 가로 X, 세로 Z (앞 z=0 이 아래)
-    s.R(0, 0, W, D, ox, oy)
+    s.R(0, -BASE_EXT, W, D + BASE_EXT, ox, oy)
+    s.R(0, 0, W, D, ox, oy, "o cutf")
     for hl in cap_holes(True):
-        if len(hl) == 4:
-            s.P(hl, ox, oy, "o tabend")
-    for z in HOLE_Z:
-        for x in HOLE_X:
-            s.C(x, z, HOLE_D / 2, ox, oy)
-    s.dimh(0, W, 0, 34, ox, oy)
-    s.dimh(HOLE_X[0], HOLE_X[1], D, -22, ox, oy, txt="5")
-    s.dimh(0, HOLE_X[0], D, -48, ox, oy)
-    s.dimh(TABS_X[0][0], TABS_X[0][1], 0, 16, ox, oy)
-    s.dimh(0, TABS_X[0][0], 0, 16, ox, oy)
-    s.dimv(0, D, W, 56, ox, oy)
-    for a, b in zip(CHAIN, CHAIN[1:]):
-        s.dimv(a, b, W, 26, ox, oy)
-    s.dimv(HOLE_Z[0], HOLE_Z[1], 0, -24, ox, oy, txt="5")
-    s.T(ox + HOLE_X[1] * s.s + 30, oy - D * s.s - 38, "실 구멍 Ø2 × 4", "lbl", "start")
-    s.el.append('<path class="lead" d="M%.1f,%.1fL%.1f,%.1f"/>' % (ox + HOLE_X[1] * s.s + 6, oy - HOLE_Z[1] * s.s - 6,
-                                                                    ox + HOLE_X[1] * s.s + 28, oy - D * s.s - 42))
-    s.T(ox + W * s.s / 2, oy + 76, "윗면도 TOP (네모 = 꼭지 끝, 밑면은 빗살 구멍만 다름)", "vt")
-    return s.svg(540, 330)
+        s.P(hl, ox, oy, "o tabend")
+    s.R(PRONG_X[0], FORK_Z, PRONG_X[1] + PRONG, FORK_Z + T, ox, oy, "o comb")
+    s.dimh(0, W, -BASE_EXT, 34, ox, oy)
+    s.dimh(0, PRONG_X[0], D + BASE_EXT, -22, ox, oy)
+    s.dimh(PRONG_X[0], PRONG_X[1] + PRONG, D + BASE_EXT, -22, ox, oy, txt="꽂이 " + fmt(PRONG_X[1] + PRONG - PRONG_X[0]))
+    s.dimv(-BASE_EXT, D + BASE_EXT, W, 62, ox, oy, txt="받침 " + fmt(D + 2 * BASE_EXT))
+    for a, b in zip([-BASE_EXT, 0, D], [0, D, D + BASE_EXT]):
+        s.dimv(a, b, W, 32, ox, oy)
+    s.dimv(FORK_Z, FORK_Z + T, 0, -24, ox, oy, txt="3")
+    s.T(ox + W * s.s / 2, oy + BASE_EXT * s.s + 76, "윗면도 TOP (회색 띠 = 꽂이 가로대, 바깥 = 받침 밑판)", "vt")
+    return s.svg(540, 360)
 
 
 def side_view():
     """오른쪽에서 본 모습: 가로 Z (앞 z=0 왼쪽), 세로 Y. 빗살 가이드가 3mm 안쪽에서 보인다."""
-    s = Sheet(7)
-    ox, oy = 76, 430
+    s = Sheet(PX)
+    ox, oy = 104, 540
     for i, z0 in enumerate(Z_SLOTS):
         s.el.append('<path d="M%.1f,%.1fh%.1fv%.1fh%.1fZ" fill="%s" fill-opacity=".55"/>' % (
             ox + z0 * s.s, oy - NOTCH_Y * s.s, SLOT * s.s, -(G_Y1 - NOTCH_Y) * s.s, -SLOT * s.s, COLORS[i]))
-    s.P([(z, y) for z, y in comb() if True], ox, oy, "o comb")
-    s.R(0, 0, D, T, ox, oy, "o cutf")
+    s.P(comb(), ox, oy, "o comb")
+    s.R(FORK_Z, 0, FORK_Z + T, H, ox, oy, "hid")
+    s.R(-BASE_EXT, 0, D + BASE_EXT, T, ox, oy, "o cutf")
     s.R(0, H - T, D, H, ox, oy, "o cutf")
     s.R(ZA, T, ZA + T, H - T, ox, oy, "o cutf")
     s.R(ZB, T, ZB + T, H - T, ox, oy, "o cutf")
-    s.chain_h(CHAIN, H, -26, ox, oy)
-    s.dimh(0, D, 0, 34, ox, oy)
-    s.dimv(0, H, D, 36, ox, oy)
-    s.dimv(T, T + BASE, 0, -24, ox, oy)
-    s.T(ox + D * s.s / 2, oy + 72, "옆면도 SIDE", "vt")
-    s.T(ox + D * s.s / 2, oy + 92, "빗살 3mm 안쪽, 3 들어감 / 2 나옴", "lbl")
-    return s.svg(290, 545)
+    s.R(FORK_Z, H, FORK_Z + T, KNOT_TOP, ox, oy, "o comb")
+    s.chain_h(CHAIN, 0, 26, ox, oy)
+    s.dimh(-BASE_EXT, D + BASE_EXT, 0, 56, ox, oy)
+    s.dimv(0, H, D + BASE_EXT, 30, ox, oy)
+    s.dimv(0, KNOT_TOP, D + BASE_EXT, 58, ox, oy)
+    s.dimv(T, T + BASE, -BASE_EXT, -22, ox, oy)
+    s.T(ox + 12.5 * s.s, oy + 96, "옆면도 SIDE", "vt")
+    s.T(ox + 12.5 * s.s, oy + 116, "3 들어감 / 3 나옴 · 꽂이는 앞쪽 틈", "lbl")
+    return s.svg(330, 680)
 
 
 def section_plan():
-    """단면 B-B : 높이 30mm 수평 단면 - 계단 홈."""
-    s = Sheet(7)
-    ox, oy = 50, 226
-    s.R(0, 0, W, D, ox, oy, "hid")
+    """단면 B-B : 높이 45mm 수평 단면 - 계단 홈과 꽂이 다리."""
+    s = Sheet(PX * 1.05)
+    ox, oy = 50, 236
+    s.R(0, -BASE_EXT, W, D + BASE_EXT, ox, oy, "hid")
     for i, z0 in enumerate(Z_SLOTS):
         s.el.append('<path d="M%.1f,%.1fh%.1fv%.1fh%.1fZ" fill="%s" fill-opacity=".6" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>' % (
             ox + G_X0 * s.s, oy - z0 * s.s, (G_X1 - G_X0) * s.s, -SLOT * s.s, -(G_X1 - G_X0) * s.s, COLORS[i]))
@@ -455,18 +515,45 @@ def section_plan():
     for fx in FX:
         for g in Z_GAPS:
             s.R(fx, g, fx + T, g + GAP, ox, oy, "o comb")
-    s.dimh(0, FX[0], D, -22, ox, oy)
-    s.dimh(FX[0], FX[0] + T, D, -22, ox, oy)
-    s.dimh(G_X0, G_X1, 0, 30, ox, oy, txt="컬러 아크릴 43.4")
+    for px in PRONG_X:
+        s.R(px, FORK_Z, px + PRONG, FORK_Z + T, ox, oy, "o comb")
+    s.dimh(0, FX[0], D, -26, ox, oy)
+    s.dimh(FX[0], FX[0] + T, D, -26, ox, oy)
+    s.dimh(PRONG_X[0], PRONG_X[0] + PRONG, D, -26, ox, oy)
+    s.dimh(G_X0, G_X1, 0, 34, ox, oy, txt="자모 판 " + fmt(G_X1 - G_X0))
     for a, b in zip(CHAIN, CHAIN[1:]):
         s.dimv(a, b, W, 26, ox, oy)
-    s.T(ox + W * s.s / 2, oy + 72, "단면 B-B : 위에서 본 홈 (점선 = 윗판 외곽)", "vt")
-    return s.svg(500, 310)
+    s.T(ox + W * s.s / 2, oy + BASE_EXT * s.s + 70, "단면 B-B : 높이 45 수평 단면 (점선 = 받침 밑판)", "vt")
+    return s.svg(500, 360)
+
+
+def fork_view():
+    """생쪽매듭 꽂이 상세."""
+    s = Sheet(PX * 0.98)
+    ox, oy = 70, 560
+    s.P(FORK_OUT, ox, oy, "o cutout")
+    for h in FORK_HOLES:
+        s.P(h, ox, oy, "o cutin")
+    s.L(0, H, W, H, ox, oy, "ctr")
+    s.T(ox + W * s.s + 6, oy - H * s.s + 4, "윗판 윗면", "lbl", "start")
+    s.L(0, T, W, T, ox, oy, "ctr")
+    s.T(ox + W * s.s + 6, oy - T * s.s + 4, "밑판 윗면", "lbl", "start")
+    kx0 = min(x for x, y in FORK_OUT if y > H + BAR + 1)
+    kx1 = max(x for x, y in FORK_OUT if y > H + BAR + 1)
+    s.dimh(PRONG_X[0], PRONG_X[1] + PRONG, 0, 30, ox, oy)
+    s.dimh(PRONG_X[0], PRONG_X[0] + PRONG, 0, 58, ox, oy)
+    s.dimh(PRONG_X[1], PRONG_X[1] + PRONG, 0, 58, ox, oy)
+    s.dimh(kx0, kx1, KNOT_TOP, -18, ox, oy)
+    s.dimv(0, H, PRONG_X[0], -26, ox, oy)
+    s.dimv(H, H + BAR, PRONG_X[0], -26, ox, oy)
+    s.dimv(0, KNOT_TOP, PRONG_X[0], -54, ox, oy)
+    s.T(ox + (PRONG_X[0] + PRONG_X[1]) / 2 * s.s, oy + 100, "생쪽매듭 꽂이 K (3T, 다리 폭 3)", "vt")
+    return s.svg(500, 680)
 
 
 def blank_view():
     """자모 판 상세 (ㅂ 예시): 외곽, 5x5 칸, 가운데 다리."""
-    s = Sheet(7.4)
+    s = Sheet(7.4 / SC)
     ox, oy = 70, 430
     o, hs, _ = jamo_plate("ㅂ")
     d = "M" + "L".join("%.1f,%.1f" % (ox + (x - G_X0) * s.s, oy - (y - G_Y0) * s.s) for x, y in o) + "Z"
@@ -493,7 +580,7 @@ def blank_view():
     s.dimv(0, h, 0, -50, ox, oy)
     s.dimv(g0y, g0y + jamo.GRID, 0, -26, ox, oy)
     s.dimv(0, ny, w, 26, ox, oy, txt=fmt(ny))
-    s.T(ox + w * s.s / 2, oy + 92, "자모 판 상세 (ㅂ 예시) · 5×5 칸 5.8mm", "vt")
+    s.T(ox + w * s.s / 2, oy + 92, "자모 판 상세 (ㅂ 예시) · 5×5 칸 %smm" % fmt(jamo.CELL), "vt")
     return s.svg(470, 545)
 
 
@@ -529,15 +616,15 @@ def composite(word):
         layers += '<path d="%s" fill="%s" fill-opacity=".78" fill-rule="evenodd" style="mix-blend-mode:multiply"/>' % (
             f(o) + "".join(f(h) for h in hs), col)
     frame = '<path d="%s%s" fill="#f4f6f7" fill-rule="evenodd" stroke="#8a9399" stroke-width=".4"/>' % (f(rect(0, 0, W, H)), f(window()))
-    seams = '<path d="M0,%.1fH50M0,%.1fH50" stroke="#8a9399" stroke-width=".3"/>' % (H - T, T)
-    return ('<figure class="cmp"><svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg"><rect width="50" height="50" fill="#fff"/>'
+    seams = '<path d="M0,%.1fH%gM0,%.1fH%g" stroke="#8a9399" stroke-width=".5"/>' % (H - T, W, T, W)
+    return ('<figure class="cmp"><svg viewBox="0 0 %g %g" xmlns="http://www.w3.org/2000/svg"><rect width="%g" height="%g" fill="#fff"/>'
             '<g style="isolation:isolate">%s</g>%s%s</svg><figcaption><b>%s</b> = %s</figcaption></figure>'
-            % (layers, frame, seams, word, " + ".join("ㄴ" if xf else c for c, xf in SAMPLES[word])))
+            % (W, H, W, H, layers, frame, seams, word, " + ".join("ㄴ" if xf else c for c, xf in SAMPLES[word])))
 
 
 def guide_view():
     """5x5 기본 가이드: 판 외곽 + 창 + 칸 번호 + 치수."""
-    s = Sheet(7.4)
+    s = Sheet(7.4 / SC)
     ox, oy = 70, 440
     sh = lambda pts: [(x - G_X0, y - G_Y0) for x, y in pts]
     g0x, g0y = jamo.GX0 - G_X0, jamo.GY0 - G_Y0
@@ -559,7 +646,7 @@ def guide_view():
     s.dimv(0, h, 0, -50, ox, oy)
     s.dimv(0, g0y, w, 26, ox, oy)
     s.dimv(g0y, g0y + jamo.GRID, w, 52, ox, oy)
-    s.T(ox + w * s.s / 2, oy + 92, "5×5 기본 가이드 · 한 칸 5.8mm", "vt")
+    s.T(ox + w * s.s / 2, oy + 92, "5×5 기본 가이드 · 한 칸 %smm" % fmt(jamo.CELL), "vt")
     return s.svg(500, 555)
 
 
@@ -578,7 +665,7 @@ def guide_file():
            '<svg xmlns="http://www.w3.org/2000/svg" width="%.2fmm" height="%.2fmm" viewBox="0 0 %.3f %.3f">\n'
            '<!-- 5x5 자모 가이드 (1:1). 빨강 = 판 외곽(외부 커팅) / 회색 = 칸 안내선(가공 안 함) / 점선 = 앞판 창. '
            '글자 획은 칸을 채워 그리고 파랑(#0000ff)으로 바꾸면 내부 커팅. 갇혀서 떨어질 부분은 2mm 이상 다리를 남길 것. -->\n'
-           '<text x="%.1f" y="5" font-size="3.2" fill="#666" font-family="sans-serif">5x5 가이드 · 칸 5.8mm · 판 43.4 x 43.5 · 3T</text>\n'
+           '<text x="%.1f" y="5" font-size="3.2" fill="#666" font-family="sans-serif">5x5 가이드 · 칸 '+fmt(jamo.CELL)+'mm · 판 '+fmt(G_X1-G_X0)+' x '+fmt(G_Y1-G_Y0)+' · 3T</text>\n'
            '<path d="%s" fill="none" stroke="#ff0000" stroke-width="0.01"/>\n'
            '<path d="%s" fill="none" stroke="#999" stroke-width="0.2" stroke-dasharray="1 0.7"/>\n'
            '<path d="%s" fill="none" stroke="#bbb" stroke-width="0.15"/>\n'
@@ -598,8 +685,7 @@ def editor_bg():
 
 def main():
     guide_file()
-    test = TEST
-    frame_svg = cut_files(PARTS + [test], "cut_frame", "프레임: 백색 반투명 스리(무광) 아크릴 3T")
+    frame_svg = cut_files(PARTS + [TEST], "cut_frame", "빛담 프레임: 백색 반투명 스리(무광) 아크릴 3T", sw=300)
     sets = [("cut_choseong_blue", "초성 자음 - 파랑 컬러 아크릴 3T", jamo.CHOSEONG, COLORS[0]),
             ("cut_jungseong_yellow", "중성 모음 - 노랑 컬러 아크릴 3T", jamo.JUNGSEONG, COLORS[1]),
             ("cut_jongseong_red", "종성 자음·겹받침 - 빨강 컬러 아크릴 3T", jamo.CHOSEONG + jamo.GYEOPBATCHIM, COLORS[2])]
@@ -609,30 +695,79 @@ def main():
         for ch, label, note in group:
             o, hs, _ = jamo_plate(ch)
             parts.append((label.replace(" ", ""), label, "XY", o, hs, 0, 1, col))
-        svg = cut_files(parts, fname, title, sw=300)
+        svg = cut_files(parts, fname, title, sw=540)
         previews.append((fname, title, svg))
 
     all_parts = PARTS + COLOR_PARTS
-    assembled = iso_svg(all_parts, scale=7.0, thread=THREAD)
+    assembled = iso_svg(all_parts, scale=3.9)
     expl = []
     for p in all_parts:
         pid, name = p[0], p[1]
-        expl.append({"A": (0, 0, -22), "B": (0, 0, 22), "C": (0, -14, 0), "D": (0, 24, 0)}.get(pid)
-                    or ((-16 if "좌" in name else 16, 0, 0) if pid == "F" else (0, 92, 0)))
-    exploded = iso_svg(all_parts, expl, scale=4.4)
+        expl.append({"A": (0, 0, -38), "B": (0, 0, 38), "C": (0, -26, 0), "D": (0, 44, 0), "K": (0, 96, 0)}.get(pid)
+                    or ((-28 if "좌" in name else 28, 0, 0) if pid == "F" else (0, 0, 0)))
+    exploded = iso_svg(all_parts, expl, scale=2.5)
 
+    pw, ph = fmt(G_X1 - G_X0), fmt(G_Y1 - G_Y0)
+    kw = fmt(max(x for x, y in FORK_OUT) - min(x for x, y in FORK_OUT))
     rows = [
-        ("A", "앞판 (전통 문양)", "50 × 50", "1", "창 34×34 + 모서리 사각 돌기, 위아래 꼭지 2개씩"),
-        ("B", "뒷판", "50 × 50", "1", "앞판과 같음"),
-        ("C", "밑판", "50 × 23", "1", "꼭지 구멍 6, 실 구멍 Ø2 × 4"),
-        ("D", "윗판", "50 × 23", "1", "꼭지 구멍 8, 실 구멍 Ø2 × 4"),
-        ("F", "빗살 가이드", "13 × 50", "2", "받침 + 빗살 2개, 3/2/3/2/3 계단"),
+        ("A", "앞판 (전통 문양 창)", "90 × 90", "1", "창 %s × %s + 모서리 사각 돌기, 위아래 꼭지 2개씩" % (fmt(W - 2 * WIN), fmt(W - 2 * WIN))),
+        ("B", "뒷판", "90 × 90", "1", "앞판과 같음"),
+        ("C", "밑판 (넘어짐 방지 받침)", "90 × %s" % fmt(D + 2 * BASE_EXT), "1", "앞뒤 10mm 더 나옴, 꼭지 구멍 6 + 꽂이 구멍 2"),
+        ("D", "윗판", "90 × %s" % fmt(D), "1", "꼭지 구멍 8 + 꽂이 구멍 2 (3 × 3 네모)"),
+        ("F", "빗살 가이드", "15 × 90", "2", "받침 + 빗살 2개, 3/3/3/3/3 계단"),
+        ("K", "생쪽매듭 꽂이", "%s × %s" % (kw, fmt(KNOT_TOP)), "1", "다리 2개(폭 3) + 가로대 + 생쪽매듭, 앞쪽 틈에 꽂음"),
         ("T", "끼움 테스트", "30 × 12", "1", "구멍 2.9 / 3.0 / 3.1, 먼저 잘라 끼움 확인"),
-        ("초성", "파랑 자모 판", "43.4 × 43.5", "13", "ㄱ(ㄴ) ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ"),
-        ("중성", "노랑 자모 판", "43.4 × 43.5", "17", "ㅏ(ㅓ) ㅑ(ㅕ) ㅗ(ㅜ) ㅛ(ㅠ) ㅡ ㅣ ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ"),
-        ("종성", "빨강 자모 판", "43.4 × 43.5", "26", "초성 13 + 겹받침 ㄲ ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ ㅆ"),
+        ("초성", "파랑 자모 판", "%s × %s" % (pw, ph), "13", "ㄱ(ㄴ) ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ"),
+        ("중성", "노랑 자모 판", "%s × %s" % (pw, ph), "17", "ㅏ(ㅓ) ㅑ(ㅕ) ㅗ(ㅜ) ㅛ(ㅠ) ㅡ ㅣ ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ"),
+        ("종성", "빨강 자모 판", "%s × %s" % (pw, ph), "26", "초성 13 + 겹받침 ㄲ ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ ㅆ"),
     ]
     table = "".join('<tr><td class="pid">%s</td><td>%s</td><td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>' % r for r in rows)
+
+    names = {"cut_frame": "프레임 — 백색 반투명 스리 3T", "cut_choseong_blue": "초성 — 파랑 3T",
+             "cut_jungseong_yellow": "중성 — 노랑 3T", "cut_jongseong_red": "종성 — 빨강 3T"}
+    stat_rows = "".join('<tr><td>%s</td><td class="num">%d</td><td class="num">%s × %s</td><td class="num">%.1f m</td><td class="num">%.1f m (%d개)</td></tr>'
+                        % (names[k], v["n"], fmt(v["w"]), fmt(v["h"]), v["outer"], v["inner"], v["holes"]) for k, v in CUT_STATS.items())
+    for k, v in CUT_STATS.items():
+        print("%-22s 부품 %2d  시트 %s x %s  외부 %.2fm  내부 %.2fm (%d)" % (k, v["n"], fmt(v["w"]), fmt(v["h"]), v["outer"], v["inner"], v["holes"]))
+
+    st = CUT_STATS
+    tot_o = sum(v["outer"] for v in st.values())
+    tot_i = sum(v["inner"] for v in st.values())
+    line = lambda k, label: "- %s : %d개 (배치 약 %s × %smm)" % (label, st[k]["n"], fmt(round(st[k]["w"])), fmt(round(st[k]["h"])))
+    sms = "\n".join([
+        "안녕하세요. 아크릴 레이저 커팅 견적 문의드립니다.",
+        "원판 구매와 커팅을 함께 맡기고 싶습니다.",
+        "",
+        "[수량]",
+        "시제품 1세트 (부품마다 1개씩 커팅)",
+        "",
+        "[소재 · 모두 3T]",
+        line("cut_frame", "백색 반투명 스리(무광) 아크릴"),
+        line("cut_choseong_blue", "파랑 컬러 아크릴"),
+        line("cut_jungseong_yellow", "노랑 컬러 아크릴"),
+        line("cut_jongseong_red", "빨강 컬러 아크릴"),
+        "총 %d개 부품" % sum(v["n"] for v in st.values()),
+        "",
+        "[커팅]",
+        "- 외부 약 %.0fm / 내부 약 %.0fm (내부 구멍 %d개)" % (tot_o, tot_i, sum(v["holes"] for v in st.values())),
+        "- 각인 없음, 커팅만",
+        "- 파일: SVG, DXF (1:1, mm)",
+        "  빨강(OUTER) = 외부 커팅 / 파랑(INNER) = 내부 커팅",
+        "",
+        "[확인 부탁드립니다]",
+        "1. 원판 + 커팅 견적 (소재별로 나눠서)",
+        "2. 제작 기간",
+        "3. 레이저 커팅 공차(커프)와 3T 원판의 실제 두께",
+        "   (3mm 홈에 3T 판을 끼우는 조립 구조입니다)",
+        "4. 파랑·노랑·빨강 컬러 아크릴 색상 선택지 (색상표나 품번)",
+        "5. 최소 주문 금액과 택배비",
+        "6. 보호필름을 붙인 채로 받을 수 있는지",
+        "",
+        "파일은 회신 주시는 곳으로 보내드리겠습니다.",
+        "감사합니다.",
+    ])
+    with open(os.path.join(HERE, "quote_sms.txt"), "w", encoding="utf-8") as f:
+        f.write(sms + "\n")
 
     cuts = "".join('<div class="card"><div class="row"><b>%s</b><button type="button" data-copy="%s">SVG 복사</button></div>'
                    '<div style="margin-top:10px">%s</div><script type="text/plain" id="%s">%s</script></div>'
@@ -641,14 +776,14 @@ def main():
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     html = (tpl.replace("{{ASSEMBLED}}", assembled).replace("{{EXPLODED}}", exploded)
             .replace("{{FRONT}}", front_view()).replace("{{TOP}}", top_view()).replace("{{SIDE}}", side_view())
-            .replace("{{BLANK}}", blank_view()).replace("{{SECB}}", section_plan())
+            .replace("{{BLANK}}", blank_view()).replace("{{SECB}}", section_plan()).replace("{{FORK}}", fork_view())
             .replace("{{CHO}}", jamo_cards(jamo.CHOSEONG, COLORS[0], None))
             .replace("{{JUNG}}", jamo_cards(jamo.JUNGSEONG, COLORS[1], None))
             .replace("{{GYEOP}}", jamo_cards(jamo.GYEOPBATCHIM, COLORS[2], None))
-            .replace("{{GUIDE}}", guide_view()).replace("{{EDBG}}", editor_bg())
+            .replace("{{GUIDE}}", guide_view()).replace("{{EDBG}}", editor_bg()).replace("{{W}}", fmt(W))
             .replace("{{GRIDX}}", fmt(jamo.GX0)).replace("{{GRIDY}}", fmt(H - jamo.GY0 - jamo.GRID)).replace("{{CELL}}", fmt(jamo.CELL))
             .replace("{{COMPOSITES}}", "".join(composite(w) for w in SAMPLES))
-            .replace("{{CUTS}}", cuts).replace("{{TABLE}}", table))
+            .replace("{{CUTS}}", cuts).replace("{{TABLE}}", table).replace("{{STATS}}", stat_rows).replace("{{SMS}}", esc(sms)))
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     print("ok")
