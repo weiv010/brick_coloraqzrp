@@ -81,7 +81,6 @@ td.pid{font-weight:900;width:3em}
 .obang{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
 .obang div{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--paper);font-size:14px}
 .obang i{display:block;height:46px}.obang span{display:block;padding:6px 8px;line-height:1.35}.obang b{display:block;font-size:15px}
-.sms{white-space:pre-wrap;font:15px/1.65 "Noto Sans KR",sans-serif;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:16px;margin:12px 0 0;max-width:72ch}
 @media(max-width:600px){.obang{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
@@ -579,39 +578,6 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
 </script></div></div>
   <p class="cap" id="copymsg" aria-live="polite"></p>
 
-  <h2 style="margin-top:40px">업체 견적 문의 문자</h2>
-  <p class="lede">원판 구매와 커팅을 한 곳에 맡기고, 부품마다 1개씩 자르는 시제품 1세트 기준입니다. 가격은 넣지 않았습니다.</p>
-  <pre class="sms" id="smstxt">안녕하세요. 아크릴 레이저 커팅 견적 문의드립니다.
-원판 구매와 커팅을 함께 맡기고 싶습니다.
-
-[수량]
-시제품 1세트 (부품마다 1개씩 커팅)
-
-[소재 · 모두 3T]
-- 백색 반투명 스리(무광) 아크릴 : 8개 (배치 약 286 × 226mm)
-- 파랑 컬러 아크릴 : 13개 (배치 약 528 × 266mm)
-- 노랑 컬러 아크릴 : 17개 (배치 약 528 × 266mm)
-- 빨강 컬러 아크릴 : 26개 (배치 약 528 × 442mm)
-총 64개 부품
-
-[커팅]
-- 외부 약 21m / 내부 약 18m (내부 구멍 114개)
-- 각인 없음, 커팅만
-- 파일: SVG, DXF (1:1, mm)
-  빨강(OUTER) = 외부 커팅 / 파랑(INNER) = 내부 커팅
-
-[확인 부탁드립니다]
-1. 원판 + 커팅 견적 (소재별로 나눠서)
-2. 제작 기간
-3. 레이저 커팅 공차(커프)와 3T 원판의 실제 두께
-   (3mm 홈에 3T 판을 끼우는 조립 구조입니다)
-4. 파랑·노랑·빨강 컬러 아크릴 색상 선택지 (색상표나 품번)
-5. 최소 주문 금액과 택배비
-6. 보호필름을 붙인 채로 받을 수 있는지
-
-파일은 회신 주시는 곳으로 보내드리겠습니다.
-감사합니다.</pre>
-  <p class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" id="smscopy">문자 복사</button><span class="cap" id="smsmsg" aria-live="polite"></span></p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap notes">
@@ -659,11 +625,7 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   });
   render();
 }
-document.getElementById('smscopy').addEventListener('click', async () => {
-  const m = document.getElementById('smsmsg');
-  try { await navigator.clipboard.writeText(document.getElementById('smstxt').textContent); m.textContent = '복사했습니다.'; }
-  catch (e) { m.textContent = '복사가 막혔습니다. 글을 직접 선택해 복사하세요.'; }
-});
+
 {
   const msg = document.getElementById('copymsg');
   const unesc = t => t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');

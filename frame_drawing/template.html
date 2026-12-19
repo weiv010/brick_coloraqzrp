@@ -81,7 +81,6 @@ td.pid{font-weight:900;width:3em}
 .obang{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
 .obang div{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--paper);font-size:14px}
 .obang i{display:block;height:46px}.obang span{display:block;padding:6px 8px;line-height:1.35}.obang b{display:block;font-size:15px}
-.sms{white-space:pre-wrap;font:15px/1.65 "Noto Sans KR",sans-serif;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:16px;margin:12px 0 0;max-width:72ch}
 @media(max-width:600px){.obang{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
@@ -203,10 +202,6 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   <div class="cuts">{{CUTS}}</div>
   <p class="cap" id="copymsg" aria-live="polite"></p>
 
-  <h2 style="margin-top:40px">업체 견적 문의 문자</h2>
-  <p class="lede">원판 구매와 커팅을 한 곳에 맡기고, 부품마다 1개씩 자르는 시제품 1세트 기준입니다. 가격은 넣지 않았습니다.</p>
-  <pre class="sms" id="smstxt">{{SMS}}</pre>
-  <p class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" id="smscopy">문자 복사</button><span class="cap" id="smsmsg" aria-live="polite"></span></p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap notes">
@@ -254,11 +249,7 @@ code{font-size:14px;background:var(--glass);padding:1px 5px;border-radius:4px}
   });
   render();
 }
-document.getElementById('smscopy').addEventListener('click', async () => {
-  const m = document.getElementById('smsmsg');
-  try { await navigator.clipboard.writeText(document.getElementById('smstxt').textContent); m.textContent = '복사했습니다.'; }
-  catch (e) { m.textContent = '복사가 막혔습니다. 글을 직접 선택해 복사하세요.'; }
-});
+
 {
   const msg = document.getElementById('copymsg');
   const unesc = t => t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
