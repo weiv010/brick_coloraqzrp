@@ -112,9 +112,9 @@ def cap_holes(top):
 KNOT_C = (W / 2, H + BAR + 12.0)   # 생쪽매듭 가운데
 
 
-def knot_geom():
+def knot_geom(c=KNOT_C):
     """생쪽매듭: 가운데 마름모(매듭) + 좌·우·위 고리 3개 + 아래 목. 고리 살 3mm."""
-    cx, cy = KNOT_C
+    cx, cy = c
     r_dia, ro, ri = 8.0, 6.0, 3.0
     dia = Polygon([(cx, cy - r_dia), (cx + r_dia, cy), (cx, cy + r_dia), (cx - r_dia, cy)])
     loops = []
@@ -129,16 +129,16 @@ def knot_geom():
     return g, unary_union(inner)
 
 
-def fork():
+def fork(prong_x=PRONG_X, width=W):
     """생쪽매듭 꽂이 (XY 평면, 앞쪽 틈에 앞을 보고 꽂힘): 다리 2개 y 0..90 + 가로대 + 매듭."""
     k = KERF
-    legs = [box(px - k, 0, px + PRONG + k, H + 0.5) for px in PRONG_X]
-    bar = box(PRONG_X[0] - k, H, PRONG_X[1] + PRONG + k, H + BAR)
-    kg, kh = knot_geom()
+    legs = [box(px - k, 0, px + PRONG + k, H + 0.5) for px in prong_x]
+    bar = box(prong_x[0] - k, H, prong_x[-1] + PRONG + k, H + BAR)
+    kg, kh = knot_geom((width / 2, KNOT_C[1]))
     g = unary_union(legs + [bar, kg])
     # 다리와 가로대가 만나는 안쪽 모서리만 둥글게 (R1)
     g = g.buffer(1.0, join_style=1).buffer(-1.0, join_style=1)
-    g = g.intersection(box(-1, 0, W + 1, 999)).difference(kh).simplify(0.02)
+    g = g.intersection(box(-1, 0, width + 1, 999)).difference(kh).simplify(0.02)
     outer = [tuple(p) for p in list(g.exterior.coords)[:-1]]
     holes = [[tuple(p) for p in list(h.coords)[:-1]] for h in g.interiors]
     return outer, holes
@@ -198,6 +198,8 @@ def sample(word):
 
 
 SAMPLES = {
+    "빛": (("ㅂ", None), ("ㅣ", None), ("ㅊ", None)),
+    "담": (("ㄷ", None), ("ㅏ", None), ("ㅁ", None)),
     "한": (("ㅎ", None), ("ㅏ", None), ("ㄱ", rot180)),
     "글": (("ㄱ", None), ("ㅡ", None), ("ㄹ", None)),
     "닭": (("ㄷ", None), ("ㅏ", None), ("ㄺ", None)),
@@ -683,6 +685,167 @@ def editor_bg():
             % (f(color_blank()), f(window())))
 
 
+# ------------------------------------------------------------------ 2음절 연결형 (가로 2칸)
+PITCH = 84.0                               # 두 칸 간격: 판 83.4 + 0.6 (자모 판은 1음절과 같은 판)
+W2 = PITCH + W                             # 174
+FX2 = [FX[0], FX[1], PITCH + FX[0], PITCH + FX[1]]   # 3, 84, 87, 168 (가운데 2개는 등을 맞댐)
+TABS2 = TABS_X + [(a + PITCH, b + PITCH) for a, b in TABS_X]
+PRONG2 = [PRONG_X[0], PITCH + PRONG_X[1]]  # 9..12 / 162..165
+
+
+def shift(pts, dx):
+    return [(x + dx, y) for x, y in pts]
+
+
+def plate_ab2():
+    k = KERF
+    pts = [(0, T)]
+    for x0, x1 in TABS2:
+        pts += [(x0 - k, T), (x0 - k, 0), (x1 + k, 0), (x1 + k, T)]
+    pts += [(W2, T), (W2, H - T)]
+    for x0, x1 in reversed(TABS2):
+        pts += [(x1 + k, H - T), (x1 + k, H), (x0 - k, H), (x0 - k, H - T)]
+    pts += [(0, H - T)]
+    return pts
+
+
+def comb_holes2(z0, z1):
+    """빗살 구멍: 가운데 두 장은 붙어 있어 한 구멍(6 x 3)으로."""
+    return [hole(FX2[0], z0, FX2[0] + T, z1), hole(FX2[1], z0, FX2[2] + T, z1), hole(FX2[3], z0, FX2[3] + T, z1)]
+
+
+def cap_holes2(top):
+    hs = [hole(x0, z, x1, z + T) for z in (ZA, ZB) for x0, x1 in TABS2]
+    if top:
+        for g in Z_GAPS:
+            hs += comb_holes2(g, g + GAP)
+    else:
+        hs += comb_holes2(Z_SLOTS[1], Z_SLOTS[1] + SLOT)
+    hs += [hole(px, FORK_Z, px + PRONG, FORK_Z + GAP) for px in PRONG2]
+    return hs
+
+
+FORK2_OUT, FORK2_HOLES = fork(PRONG2, W2)
+WIN2 = [window(), shift(window(), PITCH)]
+PARTS2 = [
+    ("A", "앞판 2칸", "XY", plate_ab2(), WIN2, ZA, 1, WHITE),
+    ("B", "뒷판 2칸", "XY", plate_ab2(), WIN2, ZB, 1, WHITE),
+    ("C", "밑판 2칸 (받침)", "XZ", rect(0, -BASE_EXT, W2, D + BASE_EXT), cap_holes2(False), 0, 1, WHITE),
+    ("D", "윗판 2칸", "XZ", rect(0, 0, W2, D), cap_holes2(True), H - T, 1, WHITE),
+] + [("F", "빗살 가이드 %d" % (i + 1), "YZ", comb(), [], fx, 1, WHITE) for i, fx in enumerate(FX2)] + [
+    ("K", "생쪽매듭 꽂이 2칸", "XY", FORK2_OUT, FORK2_HOLES, FORK_Z, 1, WHITE)]
+
+
+def sample2(w1, w2):
+    out = sample(SAMPLES[w1])
+    for pid, name, plane, o, hs, z, q, col in sample(SAMPLES[w2]):
+        out.append((pid, name, plane, shift(o, PITCH), [shift(h, PITCH) for h in hs], z, q, col))
+    return out
+
+
+def duo_front():
+    s = Sheet(PX)
+    ox, oy = 104, 540
+    for dx in (0, PITCH):
+        s.P(shift(color_blank(), dx), ox, oy, "hid")
+        s.P(shift(window(), dx), ox, oy, "glass")
+    for x0, x1 in TABS2:
+        s.R(x0, 0, x1, T, ox, oy, "hid")
+        s.R(x0, H - T, x1, H, ox, oy, "hid")
+    for px in PRONG2:
+        s.R(px, 0, px + PRONG, H, ox, oy, "hid")
+    s.R(0, 0, W2, H, ox, oy)
+    s.L(0, T, W2, T, ox, oy, "o thin")
+    s.L(0, H - T, W2, H - T, ox, oy, "o thin")
+    for wpts in WIN2:
+        s.P(wpts, ox, oy)
+    poly = Polygon(FORK2_OUT, FORK2_HOLES)
+    for r in _rings(poly.intersection(box(-1, H, W2 + 1, 999))):
+        s.P(r, ox, oy, "o comb")
+    s.dimh(0, W2, 0, 58, ox, oy)
+    s.dimh(WIN, W - WIN, 0, 30, ox, oy)
+    s.dimh(W - WIN, PITCH + WIN, 0, 30, ox, oy)
+    s.dimh(PITCH + WIN, W2 - WIN, 0, 30, ox, oy)
+    s.chain_h([0, PRONG2[0], PRONG2[0] + PRONG], 0, 86, ox, oy)
+    s.chain_h([PRONG2[1], PRONG2[1] + PRONG, W2], 0, 86, ox, oy)
+    s.dimv(WIN, H - WIN, 0, -28, ox, oy)
+    s.dimv(0, H, 0, -54, ox, oy)
+    s.dimv(0, KNOT_TOP, 0, -80, ox, oy)
+    s.dimv(0, T, W2, 26, ox, oy)
+    s.dimv(H - T, H, W2, 26, ox, oy)
+    s.T(ox + W2 * s.s / 2, oy + 126, "앞면도 FRONT — 2음절 연결형 (뒷면 동일)", "vt")
+    return s.svg(int(104 + W2 * PX + 70), 680)
+
+
+def duo_top():
+    s = Sheet(PX)
+    ox, oy = 104, 230
+    s.R(0, -BASE_EXT, W2, D + BASE_EXT, ox, oy)
+    s.R(0, 0, W2, D, ox, oy, "o cutf")
+    for hl in cap_holes2(True):
+        s.P(hl, ox, oy, "o tabend")
+    s.R(PRONG2[0], FORK_Z, PRONG2[1] + PRONG, FORK_Z + T, ox, oy, "o comb")
+    s.dimh(0, W2, -BASE_EXT, 34, ox, oy)
+    s.dimh(FX2[1], FX2[2] + T, D + BASE_EXT, -22, ox, oy, txt="가운데 빗살 2장 6", tpos=FX2[1] + 20)
+    for a, b in zip([-BASE_EXT, 0, D], [0, D, D + BASE_EXT]):
+        s.dimv(a, b, W2, 32, ox, oy)
+    s.dimv(-BASE_EXT, D + BASE_EXT, W2, 62, ox, oy, txt="받침 " + fmt(D + 2 * BASE_EXT))
+    s.T(ox + W2 * s.s / 2, oy + BASE_EXT * s.s + 76, "윗면도 TOP — 2음절 연결형", "vt")
+    return s.svg(int(104 + W2 * PX + 110), 360)
+
+
+def duo_section():
+    s = Sheet(PX)
+    ox, oy = 60, 220
+    s.R(0, -BASE_EXT, W2, D + BASE_EXT, ox, oy, "hid")
+    for dx in (0, PITCH):
+        for i, z0 in enumerate(Z_SLOTS):
+            s.el.append('<path d="M%.1f,%.1fh%.1fv%.1fh%.1fZ" fill="%s" fill-opacity=".6" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>' % (
+                ox + (G_X0 + dx) * s.s, oy - z0 * s.s, (G_X1 - G_X0) * s.s, -SLOT * s.s, -(G_X1 - G_X0) * s.s, COLORS[i]))
+    s.R(0, ZA, W2, ZA + T, ox, oy, "o cutf")
+    s.R(0, ZB, W2, ZB + T, ox, oy, "o cutf")
+    for fx in FX2:
+        for g in Z_GAPS:
+            s.R(fx, g, fx + T, g + GAP, ox, oy, "o comb")
+    for px in PRONG2:
+        s.R(px, FORK_Z, px + PRONG, FORK_Z + T, ox, oy, "o comb")
+    s.dimh(G_X0, G_X1, 0, 30, ox, oy, txt="판 " + fmt(G_X1 - G_X0))
+    s.dimh(G_X1, G_X0 + PITCH, D, -24, ox, oy, txt="판 사이 " + fmt(G_X0 + PITCH - G_X1), tpos=G_X1 + 16)
+    s.dimh(G_X0 + PITCH, G_X1 + PITCH, 0, 30, ox, oy, txt="판 " + fmt(G_X1 - G_X0))
+    s.T(ox + W2 * s.s / 2, oy + BASE_EXT * s.s + 66, "단면 B-B : 높이 45 — 가운데 빗살 2장이 두 칸을 나눔", "vt")
+    return s.svg(int(60 + W2 * PX + 40), 330)
+
+
+def duo_composite(w1, w2):
+    parts = sample2(w1, w2)
+    x0, y0, x1, y1 = 0, 0, W2, H
+    f = lambda pts: "M" + "L".join("%.2f,%.2f" % (x - x0, y1 - y) for x, y in pts) + "Z"
+    layers = "".join('<path d="%s" fill="%s" fill-opacity=".78" fill-rule="evenodd" style="mix-blend-mode:multiply"/>'
+                     % (f(o) + "".join(f(h) for h in hs), col) for _p, _n, _pl, o, hs, _z, _q, col in reversed(parts))
+    frame = '<path d="%s%s%s" fill="#f4f6f7" fill-rule="evenodd" stroke="#8a9399" stroke-width=".4"/>' % (f(rect(0, 0, W2, H)), f(WIN2[0]), f(WIN2[1]))
+    return ('<figure class="cmp" style="grid-column:span 2"><svg viewBox="0 0 %g %g" xmlns="http://www.w3.org/2000/svg"><rect width="%g" height="%g" fill="#fff"/>'
+            '<g style="isolation:isolate">%s</g>%s</svg><figcaption><b>%s%s</b> — 2음절 연결형 앞모습</figcaption></figure>'
+            % (W2, H, W2, H, layers, frame, w1, w2))
+
+
+def duo_build():
+    """2음절 연결형: (html 조각 dict, 커팅 svg)."""
+    svg = cut_files(PARTS2, "cut_frame_duo", "빛담 2음절 연결형 프레임: 백색 반투명 스리(무광) 아크릴 3T", sw=380)
+    allp = PARTS2 + sample2("빛", "담")
+    assembled = iso_svg(allp, scale=3.2)
+    expl = []
+    for p in allp:
+        pid = p[0]
+        if pid == "F":
+            i = int(p[1].split()[-1]) - 1
+            expl.append(((-30, 0, 0), (0, 0, 0), (0, 0, 0), (30, 0, 0))[i])
+        else:
+            expl.append({"A": (0, 0, -38), "B": (0, 0, 38), "C": (0, -26, 0), "D": (0, 44, 0), "K": (0, 96, 0)}.get(pid, (0, 0, 0)))
+    exploded = iso_svg(allp, expl, scale=2.2)
+    return dict(assembled=assembled, exploded=exploded, front=duo_front(), top=duo_top(), sec=duo_section(),
+                cmp=duo_composite("빛", "담")), svg
+
+
 def main():
     guide_file()
     frame_svg = cut_files(PARTS + [TEST], "cut_frame", "빛담 프레임: 백색 반투명 스리(무광) 아크릴 3T", sw=300)
@@ -707,6 +870,26 @@ def main():
                     or ((-28 if "좌" in name else 28, 0, 0) if pid == "F" else (0, 0, 0)))
     exploded = iso_svg(all_parts, expl, scale=2.5)
 
+    duo, duo_svg = duo_build()
+    peri = lambda lp: sum(math.dist(lp[i], lp[(i + 1) % len(lp)]) for i in range(len(lp)))
+    cut_len = lambda parts: sum(peri(p[3]) + sum(peri(h) for h in p[4]) for p in parts) / 1000
+    area = lambda parts: sum(Polygon(p[3]).area for p in parts) / 100
+    cmp_rows = [("1음절 큐브 × 2", len(PARTS) * 2, cut_len(PARTS) * 2, area(PARTS) * 2),
+                ("2음절 연결형 × 1", len(PARTS2), cut_len(PARTS2), area(PARTS2))]
+    duo_cmp = "".join('<tr><td>%s</td><td class="num">%d개</td><td class="num">%.2f m</td><td class="num">%.0f cm²</td></tr>' % r for r in cmp_rows)
+    print("duo 비교", cmp_rows)
+    kw2 = fmt(max(x for x, y in FORK2_OUT) - min(x for x, y in FORK2_OUT))
+    duo_rows = [
+        ("A", "앞판 2칸", "%s × 90" % fmt(W2), "1", "창 61.2 × 2, 위아래 꼭지 4개씩"),
+        ("B", "뒷판 2칸", "%s × 90" % fmt(W2), "1", "앞판과 같음"),
+        ("C", "밑판 2칸 (받침)", "%s × %s" % (fmt(W2), fmt(D + 2 * BASE_EXT)), "1", "꼭지 구멍 8 + 빗살 구멍 3 + 꽂이 구멍 2"),
+        ("D", "윗판 2칸", "%s × %s" % (fmt(W2), fmt(D)), "1", "꼭지 구멍 8 + 빗살 구멍 6 + 꽂이 구멍 2"),
+        ("F", "빗살 가이드", "15 × 90", "4", "1음절과 같은 부품. 가운데 2장은 등을 맞대고 섬"),
+        ("K", "생쪽매듭 꽂이 2칸", "%s × %s" % (kw2, fmt(KNOT_TOP)), "1", "다리 2개(폭 3) + 가로대 %s" % fmt(PRONG2[1] + PRONG - PRONG2[0])),
+        ("판", "자모 판", "83.4 × 83.5", "6", "1음절 큐브와 같은 판 (칸마다 파랑·노랑·빨강 3장)"),
+    ]
+    duo_table = "".join('<tr><td class="pid">%s</td><td>%s</td><td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>' % r for r in duo_rows)
+
     pw, ph = fmt(G_X1 - G_X0), fmt(G_Y1 - G_Y0)
     kw = fmt(max(x for x, y in FORK_OUT) - min(x for x, y in FORK_OUT))
     rows = [
@@ -723,7 +906,7 @@ def main():
     ]
     table = "".join('<tr><td class="pid">%s</td><td>%s</td><td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>' % r for r in rows)
 
-    names = {"cut_frame": "프레임 — 백색 반투명 스리 3T", "cut_choseong_blue": "초성 — 파랑 3T",
+    names = {"cut_frame": "프레임 — 백색 반투명 스리 3T", "cut_frame_duo": "2음절 연결형 프레임 — 백색 반투명 스리 3T", "cut_choseong_blue": "초성 — 파랑 3T",
              "cut_jungseong_yellow": "중성 — 노랑 3T", "cut_jongseong_red": "종성 — 빨강 3T"}
     stat_rows = "".join('<tr><td>%s</td><td class="num">%d</td><td class="num">%s × %s</td><td class="num">%.1f m</td><td class="num">%.1f m (%d개)</td></tr>'
                         % (names[k], v["n"], fmt(v["w"]), fmt(v["h"]), v["outer"], v["inner"], v["holes"]) for k, v in CUT_STATS.items())
@@ -771,7 +954,8 @@ def main():
 
     cuts = "".join('<div class="card"><div class="row"><b>%s</b><button type="button" data-copy="%s">SVG 복사</button></div>'
                    '<div style="margin-top:10px">%s</div><script type="text/plain" id="%s">%s</script></div>'
-                   % (t, n, flat_preview(sv), n, esc(sv)) for n, t, sv in [("cut_frame", "프레임 — 백색 반투명 스리 3T", frame_svg)] + previews)
+                   % (t, n, flat_preview(sv), n, esc(sv)) for n, t, sv in [("cut_frame", "프레임 — 백색 반투명 스리 3T", frame_svg)] + previews
+                   + [("cut_frame_duo", "2음절 연결형 프레임 — 백색 반투명 스리 3T", duo_svg)])
 
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     html = (tpl.replace("{{ASSEMBLED}}", assembled).replace("{{EXPLODED}}", exploded)
@@ -783,7 +967,10 @@ def main():
             .replace("{{GUIDE}}", guide_view()).replace("{{EDBG}}", editor_bg()).replace("{{W}}", fmt(W))
             .replace("{{GRIDX}}", fmt(jamo.GX0)).replace("{{GRIDY}}", fmt(H - jamo.GY0 - jamo.GRID)).replace("{{CELL}}", fmt(jamo.CELL))
             .replace("{{COMPOSITES}}", "".join(composite(w) for w in SAMPLES))
-            .replace("{{CUTS}}", cuts).replace("{{TABLE}}", table).replace("{{STATS}}", stat_rows).replace("{{SMS}}", esc(sms)))
+            .replace("{{CUTS}}", cuts).replace("{{TABLE}}", table).replace("{{STATS}}", stat_rows)
+            .replace("{{DUO_ASSEMBLED}}", duo["assembled"]).replace("{{DUO_EXPLODED}}", duo["exploded"])
+            .replace("{{DUO_FRONT}}", duo["front"]).replace("{{DUO_TOP}}", duo["top"]).replace("{{DUO_SEC}}", duo["sec"])
+            .replace("{{DUO_CMP}}", duo["cmp"]).replace("{{DUO_TABLE}}", duo_table).replace("{{DUO_COMPARE}}", duo_cmp).replace("{{SMS}}", esc(sms)))
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     print("ok")
