@@ -871,6 +871,8 @@ def main():
     exploded = iso_svg(all_parts, expl, scale=2.5)
 
     duo, duo_svg = duo_build()
+    all_svg = cut_files(PARTS + [TEST] + PARTS2, "cut_frame_all",
+                        "빛담 프레임 전체 (큐브 + 2음절 연결형): 백색 반투명 스리(무광) 아크릴 3T", sw=420)
     peri = lambda lp: sum(math.dist(lp[i], lp[(i + 1) % len(lp)]) for i in range(len(lp)))
     cut_len = lambda parts: sum(peri(p[3]) + sum(peri(h) for h in p[4]) for p in parts) / 1000
     area = lambda parts: sum(Polygon(p[3]).area for p in parts) / 100
@@ -906,14 +908,14 @@ def main():
     ]
     table = "".join('<tr><td class="pid">%s</td><td>%s</td><td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>' % r for r in rows)
 
-    names = {"cut_frame": "프레임 — 백색 반투명 스리 3T", "cut_frame_duo": "2음절 연결형 프레임 — 백색 반투명 스리 3T", "cut_choseong_blue": "초성 — 파랑 3T",
+    names = {"cut_frame_all": "프레임 전체 (큐브 + 연결형) — 백색 스리 3T", "cut_frame": "프레임 — 백색 반투명 스리 3T", "cut_frame_duo": "2음절 연결형 프레임 — 백색 반투명 스리 3T", "cut_choseong_blue": "초성 — 파랑 3T",
              "cut_jungseong_yellow": "중성 — 노랑 3T", "cut_jongseong_red": "종성 — 빨강 3T"}
     stat_rows = "".join('<tr><td>%s</td><td class="num">%d</td><td class="num">%s × %s</td><td class="num">%.1f m</td><td class="num">%.1f m (%d개)</td></tr>'
                         % (names[k], v["n"], fmt(v["w"]), fmt(v["h"]), v["outer"], v["inner"], v["holes"]) for k, v in CUT_STATS.items())
     for k, v in CUT_STATS.items():
         print("%-22s 부품 %2d  시트 %s x %s  외부 %.2fm  내부 %.2fm (%d)" % (k, v["n"], fmt(v["w"]), fmt(v["h"]), v["outer"], v["inner"], v["holes"]))
 
-    st = CUT_STATS
+    st = {k: CUT_STATS[k] for k in ("cut_frame_all", "cut_choseong_blue", "cut_jungseong_yellow", "cut_jongseong_red")}
     tot_o = sum(v["outer"] for v in st.values())
     tot_i = sum(v["inner"] for v in st.values())
     line = lambda k, label: "- %s : %d개 (배치 약 %s × %smm)" % (label, st[k]["n"], fmt(round(st[k]["w"])), fmt(round(st[k]["h"])))
@@ -922,10 +924,11 @@ def main():
         "원판 구매와 커팅을 함께 맡기고 싶습니다.",
         "",
         "[수량]",
-        "시제품 1세트 (부품마다 1개씩 커팅)",
+        "시제품 (부품마다 1개씩 커팅)",
         "",
         "[소재 · 모두 3T]",
-        line("cut_frame", "백색 반투명 스리(무광) 아크릴"),
+        line("cut_frame_all", "백색 반투명 스리(무광) 아크릴"),
+        "  (큐브형 프레임 1세트 + 2음절 연결형 프레임 1세트 + 끼움 테스트 조각)",
         line("cut_choseong_blue", "파랑 컬러 아크릴"),
         line("cut_jungseong_yellow", "노랑 컬러 아크릴"),
         line("cut_jongseong_red", "빨강 컬러 아크릴"),
